@@ -28,7 +28,7 @@ Bolt is playable in the starting room. Try a running jump or throw a punch in mi
 | **A** / **D** | Move left / right |
 | **W** | Jump from the ground |
 | **J** | Throw a piston punch |
-| **K** | Hold to defend, release to lower the shield |
+| **K** | Hold for [Thunderlock](mech-atlas/bolt/defend.gif), release to lower the shield |
 
 ### From the terminal
 

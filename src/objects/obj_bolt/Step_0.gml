@@ -45,9 +45,13 @@ if (!_airborne && velocity_y >= 0) {
     velocity_y = 0;
     remainder_y = 0;
 }
-// Lower the shield on release. A punch or jump can interrupt the recovery.
+// Release a raised shield into Thunderlock's recovery, skipping any remaining sparks.
 var _lowering = !defending && !attacking && !_airborne
-    && sprite_index == spr_bolt_defend && image_index >= guard_pose;
+    && sprite_index == spr_bolt_defend && image_index >= 5;
+if (_lowering && image_index <= guard_pose) {
+    image_index = guard_pose + 1;
+    frame_ms = 0;
+}
 var _sprite = attacking ? spr_bolt_attack
     : ((defending || _lowering) ? spr_bolt_defend
     : ((_airborne || _move != 0) ? spr_bolt_walk : spr_bolt_idle));
