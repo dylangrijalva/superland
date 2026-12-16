@@ -19,7 +19,7 @@ GameMaker LTS 2026 &nbsp; · &nbsp; GML &nbsp; · &nbsp; 640 × 480
 
 ## Run the game
 
-Open [source/source.yyp](source/source.yyp) in GameMaker LTS 2026 and press **F5**. The **Superland** window opens in `rm_playground` with a yellow FPS counter in the upper-left corner.
+Open [src/source.yyp](src/source.yyp) in GameMaker LTS 2026 and press **F5**. The **Superland** window opens in `rm_playground` with a yellow FPS counter in the upper-left corner.
 
 The mechs above are animation previews. They live in the [atlas](mech-atlas/) and haven't been placed in the starting room yet.
 
@@ -29,7 +29,7 @@ With Node.js and npm installed, run these commands from the repository root.
 
 ```sh
 npm install --global @gamemaker/gm-cli
-cd source
+cd src
 gm-cli run
 ```
 
@@ -41,7 +41,7 @@ Select a mech above to see its sprite sheet, individual frames, and animation ti
 
 | Directory | Contents |
 | --- | --- |
-| [source/](source/) | GameMaker project, rooms, and GML events |
+| [src/](src/) | GameMaker project, rooms, and GML events |
 | [assets/](assets/) | Original sprite collection |
 | [studio/](studio/) | JavaScript tools for rendering and exporting animations |
 | [mech-atlas/](mech-atlas/) | Exported frames, sprite sheets, GIFs, and animation metadata |
