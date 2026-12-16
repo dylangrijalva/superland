@@ -1,1 +1,1 @@
-draw_clear(#102033);
+draw_sunport(parallax);

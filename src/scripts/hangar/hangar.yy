@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"hangar",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"hangar",
+  "parent":{
+    "name":"Presentation",
+    "path":"folders/Scripts/Presentation.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

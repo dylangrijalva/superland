@@ -1,0 +1,12 @@
+{
+  "$GMShader":"",
+  "%Name":"sh_radiance",
+  "name":"sh_radiance",
+  "parent":{
+    "name":"Sunport",
+    "path":"folders/Shaders/Sunport.yy",
+  },
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

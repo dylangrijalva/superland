@@ -4,11 +4,29 @@ const {PNG}=require('pngjs'),source=require('./source')
 const root=path.resolve(__dirname,'../mech-atlas')
 const png=file=>PNG.sync.read(fs.readFileSync(file))
 const input=png(__dirname+'/source.png')
+const playerCode=fs.readFileSync(path.resolve(__dirname,'../src/scripts/mech_roster/mech_roster.gml'),'utf8')
+const playerInit=fs.readFileSync(path.resolve(__dirname,'../src/objects/obj_bolt/Create_0.gml'),'utf8')
+function verifyTiming(gml,field,clip){
+  const assignment=gml.match(new RegExp('\\b'+field+'\\s*[:=]\\s*(\\[[^\\]]+\\])'))
+  assert.ok(assignment,'No timing array for '+field)
+  assert.deepEqual(JSON.parse(assignment[1]),clip.frames.map(f=>f.duration),field+' differs from atlas')
+}
 const baseSizes={idle:16,walk:16,attack:20,hurt:10,defend:16}
 for(const id of ['bolt','dash','petal','moss','ember','frost']){
   const sizes={...baseSizes,...(id==='moss'?{board:24}:{}),defend_idle:16}
   const dir=path.join(root,id),meta=JSON.parse(fs.readFileSync(dir+'/animations.json'))
   const atlas=png(dir+'/spritesheet.png'),orig=png(dir+'/original.png'),native=png(dir+'/original-native.png')
+  const pilot=playerCode.split('title: "'+id.toUpperCase()+'"')[1]?.split('}')[0]
+  assert.ok(pilot,'missing playable mech '+id)
+  for(const [action,field] of [['idle','idle_ms'],['attack','attack_ms'],['defend','guard_ms']]){
+    verifyTiming(pilot,field,meta.animations[action])
+  }
+  verifyTiming(playerInit,'hurt_ms',meta.animations.hurt)
+  if(id==='moss')verifyTiming(playerInit,'board_ms',meta.animations.board)
+  assert.ok(pilot.includes('settle: '+meta.animations.defend.hold.afterFrame+','))
+  assert.ok(pilot.includes('impact: '+meta.animations.attack.frames.findIndex(f=>f.event==='impact')+','))
+  assert.ok(pilot.includes('step_ms: '+meta.animations.walk.frames[0].duration+','))
+  assert.ok(pilot.includes('brace_ms: '+meta.animations.defend_idle.frames[0].duration+','))
   const {l,t,w,h}=source(id)
   assert.equal(orig.width,4*w);assert.equal(orig.height,4*h)
   for(let y=0;y<orig.height;y++)for(let x=0;x<orig.width;x++){
@@ -38,10 +56,21 @@ for(const id of ['bolt','dash','petal','moss','ember','frost']){
       assert.ok(clip.frames.every(f=>f.duration>0&&!f.event))
     }
     const seen=new Set()
-    for(const f of clip.frames){
+    const name='spr_'+id+'_'+action
+    const sprite=path.resolve(__dirname,'../src/sprites',name)
+    const resource=fs.readFileSync(path.join(sprite,name+'.yy'),'utf8')
+    const order=Array.from(resource.matchAll(/"Id"\s*:\s*\{\s*"name"\s*:\s*"([^"]+)"/g),m=>m[1])
+    assert.equal(order.length,n,name+' GameMaker frame count')
+    assert.match(resource,/"xorigin"\s*:\s*80\s*,/)
+    assert.match(resource,/"yorigin"\s*:\s*109\s*,/)
+    for(const [i,f] of clip.frames.entries()){
       assert.equal(sequence.length,f.index)
       assert.deepEqual(f.pivot,{x:80,y:109})
       const cel=png(dir+'/'+f.file)
+      const key=order[i]
+      for(const file of [key+'.png','layers/'+key+'/layer1.png']){
+        assert.ok(png(path.join(sprite,file)).data.equals(cel.data),name+' differs from atlas at '+file)
+      }
       assert.equal(cel.width,160);assert.equal(cel.height,128)
       const sub=new PNG({width:160,height:128})
       PNG.bitblt(atlas,sub,f.x,f.y,160,128,0,0)
@@ -83,14 +112,6 @@ for(const id of ['bolt','dash','petal','moss','ember','frost']){
   const cut=split*160*128*4
   assert.equal(held.length,sizes.defend_idle*160*128*4)
   assert.ok(Buffer.concat([defense.subarray(0,cut),held,defense.subarray(cut)]).equals(buf.subarray(-defense.length-held.length)))
-  if(id==='bolt'){
-    const sprite=path.resolve(__dirname,'../src/sprites/spr_bolt_defend_idle')
-    for(const [i,frame] of holdFrames.entries()){
-      for(const file of [`frame${i}.png`,`layers/frame${i}/layer1.png`]){
-        assert.ok(png(path.join(sprite,file)).data.equals(frame.data),'Bolt game frame differs from atlas '+file)
-      }
-    }
-  }
   if(id==='moss'){
     const board=execFileSync('ffmpeg',['-v','error','-i',dir+'/board.gif','-vf','scale=160:128:flags=neighbor','-fps_mode','passthrough','-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:3e6})
     assert.ok(board.equals(buf.subarray(0,sizes.board*160*128*4)))

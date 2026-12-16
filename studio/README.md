@@ -6,4 +6,16 @@ Each character module draws a pose using a local, native-pixel coordinate system
 
 Run `node test.js bolt attack 2` to generate an enlarged contact sheet in the system temporary directory at `/tmp/bolt-attack.png`. Replace the character, clip or scale as needed. Run `node source.js` to produce labeled native-pixel reference grids in `/tmp`.
 
-For validation install FFmpeg on the shell path and run `npx playwright install chromium`, then `npm test`. The tests compare the original pixels, frame PNGs, sheets, decoded GIFs and browser canvases. They also verify Bolt’s GameMaker guard idle frames against the atlas and exercise keyboard controls, file downloads and responsive sizing. Set the SNAPSHOTS environment variable to an existing directory to save browser screenshots.
+For validation install FFmpeg on the shell path and run `npx playwright install chromium`, then `npm test`. The tests compare the original pixels, frame PNGs, sheets, decoded GIFs and browser canvases. They also check the GameMaker frame order, pixels, pivots and player timing against the atlas and exercise keyboard controls, file downloads and responsive sizing. Set the SNAPSHOTS environment variable to an existing directory to save browser screenshots.
+
+## Game artwork and sound
+
+Run these generators from this directory to rebuild the source art and sound effects. Each accepts an optional output directory. The defaults put the PNGs in `/tmp/superland-art` and the WAVs in `/tmp/superland-audio`.
+
+```sh
+node skyline.js
+node lettering.js
+node arcade-audio.js
+```
+
+The skyline generator draws three transparent 704 × 360 layers. GameMaker draws the sky and water behind them, with 32 pixels of horizontal overscan on each side. The alphabet uses 6 × 8 cells for ASCII 32–126. The sound generator writes 44.1 kHz mono PCM. The generated assets are already imported under `Sprites/Sunport`, `Sprites/Interface`, and `Sounds/Arcade`. Use ResourceTool from `src/` to reimport changed files.
