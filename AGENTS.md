@@ -8,6 +8,11 @@
 - Even `gm-cli resourcetool eval "resource list"` can save files. Use a temporary copy for read-only checks or when testing a new ResourceTool version against GameMaker LTS 2026.
 - After edits, review the changed files and verify that GameMaker can load the project. Use `gm-cli compile` to check gameplay code changes.
 
+## Git workflow
+
+- Commit each significant change as soon as it is complete and verified. During longer tasks, commit at each working milestone.
+- Review the diff, include only related changes, and write a concise message describing the change. Push only when requested.
+
 <!-- codebase-memory-mcp:start -->
 For structural codebase exploration, use the installed `codebase-memory` skill.
 <!-- codebase-memory-mcp:end -->
