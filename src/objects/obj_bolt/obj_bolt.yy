@@ -31,7 +31,10 @@
   "resourceType":"GMObject",
   "resourceVersion":"2.0",
   "solid":false,
-  "spriteId":null,
+  "spriteId":{
+    "name":"spr_bolt_idle",
+    "path":"sprites/spr_bolt_idle/spr_bolt_idle.yy",
+  },
   "spriteMaskId":null,
   "visible":true,
 }
