@@ -4,7 +4,7 @@ const {PNG}=require('pngjs'),source=require('./source')
 const root=path.resolve(__dirname,'../mech-atlas')
 const png=file=>PNG.sync.read(fs.readFileSync(file))
 const input=png(__dirname+'/source.png')
-const baseSizes={idle:16,walk:16,attack:20,hurt:10,defend:14}
+const baseSizes={idle:16,walk:16,attack:20,hurt:10,defend:16}
 for(const id of ['bolt','dash','petal','moss','ember','frost']){
   const sizes=id==='moss'?{...baseSizes,board:24}:baseSizes
   const dir=path.join(root,id),meta=JSON.parse(fs.readFileSync(dir+'/animations.json'))
@@ -22,6 +22,13 @@ for(const id of ['bolt','dash','petal','moss','ember','frost']){
     assert.equal(clip.frames.length,n)
     assert.equal(fs.readdirSync(dir+'/'+action).filter(k=>k.endsWith('.png')).length,n)
     assert.equal(clip.duration,clip.frames.reduce((a,b)=>a+b.duration,0))
+    if(action==='defend'){
+      assert.equal(clip.frames[7].event,'block')
+      assert.equal(clip.frames.slice(0,7).reduce((v,f)=>v+f.duration,0),480)
+      assert.equal(clip.duration,1400)
+      assert.equal(clip.next,'idle')
+      assert.ok(clip.name)
+    }
     const seen=new Set()
     for(const f of clip.frames){
       assert.equal(sequence.length,f.index)
@@ -35,6 +42,7 @@ for(const id of ['bolt','dash','petal','moss','ember','frost']){
       assert.ok(!seen.has(hash),'duplicate frame');seen.add(hash)
       for(let j=0;j<cel.width*cel.height;j++)if(cel.data[4*j+3]){
         assert.equal(cel.data[4*j+3],255)
+        if(action==='defend')assert.ok(j<109*160,'guard below floor')
         assert.ok(j%160>=2&&j%160<158&&j>=320&&j<160*126,'edge collision')
       }
       sequence.push(cel)
@@ -57,6 +65,9 @@ for(const id of ['bolt','dash','petal','moss','ember','frost']){
   const buf=execFileSync('ffmpeg',['-v','error','-i',dir+'/preview.gif','-vf','scale=160:128:flags=neighbor','-fps_mode','passthrough','-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:9e6})
   assert.equal(buf.length,sequence.length*160*128*4)
   for(const [i,frame]of sequence.entries())for(let j=0;j<160*128;j++)assert.equal(buf.readUInt32BE(4*(i*160*128+j)),frame.data.readUInt32BE(4*j)||0x181c20ff)
+  const defense=execFileSync('ffmpeg',['-v','error','-i',dir+'/defend.gif','-vf','scale=160:128:flags=neighbor','-fps_mode','passthrough','-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:3e6})
+  assert.equal(defense.length,sizes.defend*160*128*4)
+  assert.ok(defense.equals(buf.subarray(-defense.length)))
   if(id==='moss'){
     const board=execFileSync('ffmpeg',['-v','error','-i',dir+'/board.gif','-vf','scale=160:128:flags=neighbor','-fps_mode','passthrough','-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:3e6})
     assert.ok(board.equals(buf.subarray(0,sizes.board*160*128*4)))

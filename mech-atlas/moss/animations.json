@@ -4,11 +4,11 @@
   "move": "Wild bloom",
   "texture": "spritesheet.png",
   "width": 1600,
-  "height": 1280,
+  "height": 1408,
   "frameWidth": 160,
   "frameHeight": 128,
   "columns": 10,
-  "rows": 10,
+  "rows": 11,
   "pivot": {
     "x": 80,
     "y": 109
@@ -869,7 +869,7 @@
     "defend": {
       "loop": false,
       "next": "idle",
-      "duration": 1440,
+      "duration": 1400,
       "frames": [
         {
           "index": 62,
@@ -878,7 +878,7 @@
           "y": 768,
           "w": 160,
           "h": 128,
-          "duration": 80,
+          "duration": 60,
           "pivot": {
             "x": 80,
             "y": 109
@@ -904,7 +904,7 @@
           "y": 768,
           "w": 160,
           "h": 128,
-          "duration": 60,
+          "duration": 80,
           "pivot": {
             "x": 80,
             "y": 109
@@ -917,7 +917,7 @@
           "y": 768,
           "w": 160,
           "h": 128,
-          "duration": 60,
+          "duration": 70,
           "pivot": {
             "x": 80,
             "y": 109
@@ -943,7 +943,7 @@
           "y": 768,
           "w": 160,
           "h": 128,
-          "duration": 120,
+          "duration": 60,
           "pivot": {
             "x": 80,
             "y": 109
@@ -956,7 +956,7 @@
           "y": 768,
           "w": 160,
           "h": 128,
-          "duration": 110,
+          "duration": 80,
           "pivot": {
             "x": 80,
             "y": 109
@@ -969,11 +969,12 @@
           "y": 768,
           "w": 160,
           "h": 128,
-          "duration": 170,
+          "duration": 80,
           "pivot": {
             "x": 80,
             "y": 109
-          }
+          },
+          "event": "block"
         },
         {
           "index": 70,
@@ -982,7 +983,7 @@
           "y": 896,
           "w": 160,
           "h": 128,
-          "duration": 190,
+          "duration": 80,
           "pivot": {
             "x": 80,
             "y": 109
@@ -995,7 +996,7 @@
           "y": 896,
           "w": 160,
           "h": 128,
-          "duration": 150,
+          "duration": 110,
           "pivot": {
             "x": 80,
             "y": 109
@@ -1008,7 +1009,7 @@
           "y": 896,
           "w": 160,
           "h": 128,
-          "duration": 80,
+          "duration": 110,
           "pivot": {
             "x": 80,
             "y": 109
@@ -1021,7 +1022,7 @@
           "y": 896,
           "w": 160,
           "h": 128,
-          "duration": 80,
+          "duration": 90,
           "pivot": {
             "x": 80,
             "y": 109
@@ -1034,7 +1035,7 @@
           "y": 896,
           "w": 160,
           "h": 128,
-          "duration": 90,
+          "duration": 80,
           "pivot": {
             "x": 80,
             "y": 109
@@ -1047,13 +1048,40 @@
           "y": 896,
           "w": 160,
           "h": 128,
-          "duration": 120,
+          "duration": 80,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 76,
+          "file": "defend/14.png",
+          "x": 960,
+          "y": 896,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 77,
+          "file": "defend/15.png",
+          "x": 1120,
+          "y": 896,
+          "w": 160,
+          "h": 128,
+          "duration": 200,
           "pivot": {
             "x": 80,
             "y": 109
           }
         }
-      ]
+      ],
+      "name": "Briar Rampart"
     },
     "board": {
       "loop": false,
@@ -1061,9 +1089,9 @@
       "duration": 2470,
       "frames": [
         {
-          "index": 76,
+          "index": 78,
           "file": "board/00.png",
-          "x": 960,
+          "x": 1280,
           "y": 896,
           "w": 160,
           "h": 128,
@@ -1074,9 +1102,9 @@
           }
         },
         {
-          "index": 77,
+          "index": 79,
           "file": "board/01.png",
-          "x": 1120,
+          "x": 1440,
           "y": 896,
           "w": 160,
           "h": 128,
@@ -1087,10 +1115,10 @@
           }
         },
         {
-          "index": 78,
+          "index": 80,
           "file": "board/02.png",
-          "x": 1280,
-          "y": 896,
+          "x": 0,
+          "y": 1024,
           "w": 160,
           "h": 128,
           "duration": 100,
@@ -1100,22 +1128,9 @@
           }
         },
         {
-          "index": 79,
+          "index": 81,
           "file": "board/03.png",
-          "x": 1440,
-          "y": 896,
-          "w": 160,
-          "h": 128,
-          "duration": 90,
-          "pivot": {
-            "x": 80,
-            "y": 109
-          }
-        },
-        {
-          "index": 80,
-          "file": "board/04.png",
-          "x": 0,
+          "x": 160,
           "y": 1024,
           "w": 160,
           "h": 128,
@@ -1126,9 +1141,22 @@
           }
         },
         {
-          "index": 81,
+          "index": 82,
+          "file": "board/04.png",
+          "x": 320,
+          "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 83,
           "file": "board/05.png",
-          "x": 160,
+          "x": 480,
           "y": 1024,
           "w": 160,
           "h": 128,
@@ -1139,9 +1167,9 @@
           }
         },
         {
-          "index": 82,
+          "index": 84,
           "file": "board/06.png",
-          "x": 320,
+          "x": 640,
           "y": 1024,
           "w": 160,
           "h": 128,
@@ -1152,34 +1180,8 @@
           }
         },
         {
-          "index": 83,
-          "file": "board/07.png",
-          "x": 480,
-          "y": 1024,
-          "w": 160,
-          "h": 128,
-          "duration": 70,
-          "pivot": {
-            "x": 80,
-            "y": 109
-          }
-        },
-        {
-          "index": 84,
-          "file": "board/08.png",
-          "x": 640,
-          "y": 1024,
-          "w": 160,
-          "h": 128,
-          "duration": 70,
-          "pivot": {
-            "x": 80,
-            "y": 109
-          }
-        },
-        {
           "index": 85,
-          "file": "board/09.png",
+          "file": "board/07.png",
           "x": 800,
           "y": 1024,
           "w": 160,
@@ -1192,7 +1194,7 @@
         },
         {
           "index": 86,
-          "file": "board/10.png",
+          "file": "board/08.png",
           "x": 960,
           "y": 1024,
           "w": 160,
@@ -1205,7 +1207,7 @@
         },
         {
           "index": 87,
-          "file": "board/11.png",
+          "file": "board/09.png",
           "x": 1120,
           "y": 1024,
           "w": 160,
@@ -1218,9 +1220,35 @@
         },
         {
           "index": 88,
-          "file": "board/12.png",
+          "file": "board/10.png",
           "x": 1280,
           "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 70,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 89,
+          "file": "board/11.png",
+          "x": 1440,
+          "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 70,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 90,
+          "file": "board/12.png",
+          "x": 0,
+          "y": 1152,
           "w": 160,
           "h": 128,
           "duration": 80,
@@ -1230,34 +1258,8 @@
           }
         },
         {
-          "index": 89,
-          "file": "board/13.png",
-          "x": 1440,
-          "y": 1024,
-          "w": 160,
-          "h": 128,
-          "duration": 90,
-          "pivot": {
-            "x": 80,
-            "y": 109
-          }
-        },
-        {
-          "index": 90,
-          "file": "board/14.png",
-          "x": 0,
-          "y": 1152,
-          "w": 160,
-          "h": 128,
-          "duration": 110,
-          "pivot": {
-            "x": 80,
-            "y": 109
-          }
-        },
-        {
           "index": 91,
-          "file": "board/15.png",
+          "file": "board/13.png",
           "x": 160,
           "y": 1152,
           "w": 160,
@@ -1270,12 +1272,12 @@
         },
         {
           "index": 92,
-          "file": "board/16.png",
+          "file": "board/14.png",
           "x": 320,
           "y": 1152,
           "w": 160,
           "h": 128,
-          "duration": 70,
+          "duration": 110,
           "pivot": {
             "x": 80,
             "y": 109
@@ -1283,8 +1285,21 @@
         },
         {
           "index": 93,
-          "file": "board/17.png",
+          "file": "board/15.png",
           "x": 480,
+          "y": 1152,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 94,
+          "file": "board/16.png",
+          "x": 640,
           "y": 1152,
           "w": 160,
           "h": 128,
@@ -1295,9 +1310,22 @@
           }
         },
         {
-          "index": 94,
+          "index": 95,
+          "file": "board/17.png",
+          "x": 800,
+          "y": 1152,
+          "w": 160,
+          "h": 128,
+          "duration": 70,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 96,
           "file": "board/18.png",
-          "x": 640,
+          "x": 960,
           "y": 1152,
           "w": 160,
           "h": 128,
@@ -1309,34 +1337,8 @@
           "event": "seated"
         },
         {
-          "index": 95,
-          "file": "board/19.png",
-          "x": 800,
-          "y": 1152,
-          "w": 160,
-          "h": 128,
-          "duration": 100,
-          "pivot": {
-            "x": 80,
-            "y": 109
-          }
-        },
-        {
-          "index": 96,
-          "file": "board/20.png",
-          "x": 960,
-          "y": 1152,
-          "w": 160,
-          "h": 128,
-          "duration": 90,
-          "pivot": {
-            "x": 80,
-            "y": 109
-          }
-        },
-        {
           "index": 97,
-          "file": "board/21.png",
+          "file": "board/19.png",
           "x": 1120,
           "y": 1152,
           "w": 160,
@@ -1349,9 +1351,35 @@
         },
         {
           "index": 98,
-          "file": "board/22.png",
+          "file": "board/20.png",
           "x": 1280,
           "y": 1152,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 99,
+          "file": "board/21.png",
+          "x": 1440,
+          "y": 1152,
+          "w": 160,
+          "h": 128,
+          "duration": 100,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 100,
+          "file": "board/22.png",
+          "x": 0,
+          "y": 1280,
           "w": 160,
           "h": 128,
           "duration": 120,
@@ -1361,10 +1389,10 @@
           }
         },
         {
-          "index": 99,
+          "index": 101,
           "file": "board/23.png",
-          "x": 1440,
-          "y": 1152,
+          "x": 160,
+          "y": 1280,
           "w": 160,
           "h": 128,
           "duration": 170,

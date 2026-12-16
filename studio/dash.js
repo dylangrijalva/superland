@@ -29,17 +29,20 @@ const poses={
     [-9,4,-2,-2,-1,-1,3,0],[-7,5,-2,-2,-1,-2,2,0],[-4,2,0,-1,0,0,1,2],[-1,-1,1,1,1,1,0,1],
     [1,0,0,1,0,1,15,0],[0,0,0,0,0,0,0,0]
   ],
+  // Heel plant, charge, fan lock, parry, recoil, counter-thrust and vent.
   defend:[
-    [-1,1,0,0,0,0,1,0],[-3,3,-1,-1,0,1,2,1],[-4,5,-2,-2,0,2,4,2],[-3,6,-2,-2,1,3,6,2],
-    [-1,6,-1,-2,1,4,8,1],[0,5,0,-1,1,5,10,1],[0,5,0,-1,1,5,12,1],[-2,6,-1,-2,1,4,14,1],
-    [-1,6,-1,-2,1,4,0,1],[0,5,0,-1,1,4,2,1],[0,4,0,-1,1,3,5,1],[-1,2,1,0,0,2,8,0],
-    [-1,0,1,1,0,1,12,0],[0,0,0,0,0,0,0,0]
+    [-1,0,0,0,0,0,1,0], [-3,2,-1,-1,0,1,3,0], [-6,5,-2,-2,1,2,5,1],
+    [-5,6,-2,-2,1,4,9,2], [-2,4,-1,0,1,5,14,4], [1,2,0,1,0,6,4,6],
+    [3,1,1,1,0,7,11,8], [1,2,1,0,0,6,3,10], [-6,6,-1,-1,1,4,12,15],
+    [-9,8,-3,-2,2,3,5,17], [-7,6,-2,-1,1,3,14,13], [-2,2,1,0,0,3,6,8],
+    [0,0,2,1,0,2,11,4], [1,-1,1,1,-1,1,14,2], [0,-1,0,0,0,0,15,1],
+    [0,0,0,0,0,0,0,0]
   ]
 };
 module.exports=function(g,a,i) {
  const [x,y,jet,bob,nod,fin,tick,thrust]=poses[a][i];
  const idle=a==='idle',run=a==='walk',hit=a==='hurt',dash=a==='attack',guard=a==='defend';
- const blink=(idle&&[9,10].includes(i))||(hit&&i<5)||(dash&&i>=7&&i<=10);
+ const blink=(idle&&[9,10].includes(i))||(hit&&i<5)||(dash&&i>=7&&i<=10)||(guard&&i>=7&&i<=9);
  const stop=(idle&&!i)||(!run&&!idle&&i===poses[a].length-1);
  const dot=(X,Y,c)=>g.p(X,Y,c);
  const stroke=(p,c,w=1)=>{for(let j=1;j<p.length;j++)g.line(...p[j-1],...p[j],c,w)};
@@ -92,14 +95,49 @@ module.exports=function(g,a,i) {
    g.part(40,57,66,69,0,0,(X,Y)=>Y>=60||X<=45);
  }
  if(idle)idleSprings();
+ else if(guard){
+    // The two carbon runners decouple. The rear shoe steps back, then the
+    // forward one locks. Both tips stay pinned during the impact.
+    const [k,h,t,u,v,w]=[
+      [17,19,29,39,45,66],[14,15,25,37,44,66],[9,8,19,35,44,66],
+      [6,5,16,35,46,67],[5,4,16,39,50,70],[6,4,16,42,53,73],
+      [7,4,16,44,55,74],[6,4,16,42,54,74],[0,1,16,35,48,74],
+      [-3,0,16,32,45,74],[-1,1,16,34,47,74],[4,3,16,39,51,73],
+      [9,7,19,42,51,71],[14,13,24,42,48,68],[16,17,28,40,46,66]
+    ][i];
+    const nearLift=[0,2,2,0,0,0,0,0,0,0,0,0,2,3,1][i];
+    const farLift=[0,0,0,1,2,1,0,0,0,0,0,1,1,0,0][i];
+    blade(true,[u,54+y,v,63-farLift,w,69-farLift]);
+    blade(false,[k,48+y,h,62-nearLift,t,69-nearLift]);
+    if(i>1&&i<14){
+      // Lock tread, heel strut and hard-stop joint.
+      g.line(k+2,48+y,x+24,42+y,shadow,5);
+      g.line(k+2,47+y,x+24,41+y,ink,3);
+      g.line(k+2,46+y,x+24,40+y,jade);
+      g.oval(k+2,48+y,4,4,shadow);g.oval(k+2,48+y,3,3,jade);
+      g.oval(k+2,48+y,2,2,ink);dot(k+2,48+y,i===7?paper:gold);
+      for(const [fx,lift] of [[t,nearLift],[w,farLift]]){
+        g.line(fx-7,69-lift,fx+1,69-lift,shadow);
+        g.line(fx-5,67-lift,fx-1,67-lift,i<6||i>10?tan:gold);
+      }
+    }
+    for(const [frame,shoe] of [[3,8],[6,65],[8,8],[9,59]]){
+      const d=i-frame;
+      if(d>=0&&d<4){
+        const X=shoe-5*d,Y=68-d;
+        g.line(X-4,Y,X+2,Y,shadow,2);g.line(X-3,Y-1,X,Y-1,jade);
+        g.line(X-8,Y-d,X-6,Y-d,d===1?lime:jade);
+        dot(X-10,Y-2*d,d===2?gold:lime);
+      }
+    }
+ }
  else if(run){blade(true,far[(i+8)%16]); blade(false,near[i]);}
  else {
     const rear= dash?[0,0,0,0,0,0,1,6,16,25,29,27,20,9,2,0,0,0,0,0][i]:0;
     const lift=dash?[0,0,0,0,0,0,0,3,8,11,12,10,6,1,0,0,0,0,0,0][i]:hit?[0,3,6,3,0,0,0,0,0,0][i]:0;
-    const brace=guard?[1,2,4,5,6,7,7,7,7,6,5,3,1,0][i]:0;
     const bodyFollow=dash?x:hit?round(x*.55):0;
-    blade(true,[39+x-round(rear*.52),55+y,45+bodyFollow-rear,63-lift,66+bodyFollow-rear+brace,69-lift]);
-    blade(false,[17+x-round(rear*.38)-round(brace*.5),48+y,19+bodyFollow-rear,62-lift,29+bodyFollow-rear-brace,69-lift]);
+    blade(true,[39+x-round(rear*.52),55+y,45+bodyFollow-rear,63-lift,66+bodyFollow-rear,69-lift]);
+    blade(false,[17+x-round(rear*.38),48+y,19+bodyFollow-rear,62-lift,29+bodyFollow-rear,69-lift]);
  }
  // Dust and split sparks at braking, new contact, or forced skid.
  if(run||(dash&&i>=12)||(hit&&i>=4)) {
@@ -129,7 +167,7 @@ module.exports=function(g,a,i) {
  }
 
  // Nose bearing. The front cap slides on a solid piston when bracing.
- const snout=guard?[0,1,1,2,3,3,3,2,2,2,2,1,0,0][i]:dash?[-1,-1,-2,-3,-3,-3,-2,1,3,4,4,3,2,1,1,0,-1,0,0,0][i]:0;
+ const snout=guard?[0,-1,-2,-3,-2,0,2,1,-2,-3,-2,0,1,1,0][i]:dash?[-1,-1,-2,-3,-3,-3,-2,1,3,4,4,3,2,1,1,0,-1,0,0,0][i]:0;
  const arm=guard?round(fin*.75):run?fin:dash?-round(Math.abs(fin)*.5):0;
  const armY=y+bob;
  const l=[25,24,23,23,23,23,23,24,24,25,26,27,27,28,29,32,32,31,32,33],
@@ -157,12 +195,13 @@ module.exports=function(g,a,i) {
  // The canopy strip above her hair is a fixed rail.
  g.part(33,12,47,15,x,y,(X,Y,C)=>C===shadow||C===rose);
  g.part(0,0,31,22,x,fly,back);
- g.part(33,12,49,23,x+(hit&&i<4?1:0),y+nod,(X,Y,C)=>head(X,Y)&&C!==rose&&C!==shadow);
+ const slip=guard?[0,-1,-2,-2,-1,0,1,1,2,0,-1,-1,-1,0,0][i]:0;
+ g.part(33,12,49,23,x+slip+(hit&&i<4?1:0),y+nod,(X,Y,C)=>head(X,Y)&&C!==rose&&C!==shadow);
  g.part(22,36,42,55,x+arm,armY,pod);
  if(snout!==0)g.rect(62+x,10+y,66+x,15+y,clay);
  g.part(62,10,75,15,x+snout,y);
  if(blink){
-    const S=x+(hit&&i<4?1:0);
+    const S=x+slip+(hit&&i<4?1:0);
     for(const u of [40,44]){g.rect(S+u,y+nod+19,S+u+1,y+nod+20,tan);g.line(S+u-1,y+nod+20,S+u+1,y+nod+20,umber)}
  }
  if((idle&&i>=4&&i<=7)||(dash&&i>=2&&i<=12)) {
@@ -206,26 +245,163 @@ module.exports=function(g,a,i) {
     }
     if(i<=1)spark(cx,cy,6-i*3,paper,gold)
  }
- if(guard&&i>=1&&i<=12){
-   // A hard-light deflector unfurls down from the nose and up from the wrist.
-   const stage=[0,1,2,4,6,8,9,9,9,8,6,4,2,0][i], U=76+x+snout,Y=y+12;
-   const arc=[[0,0],[6,4],[9,10],[10,20],[9,29],[6,38],[0,44],[-10,47],[-25,47],[-33,44]].map(([u,v])=>[u+U,v+Y]);
-   spark(U,Y,i>4&&i<10?2:1);
-   if(i>=3) {
-     stroke([[x+arm+40,armY+53],[x+arm+43,armY+56],[U-33,Y+44]],jade,2);
-     spark(U-33,Y+44,1);
-   }
-   const draw=(p)=>{if(p.length<2)return;stroke(p,jade,3);stroke(p,aqua,2);stroke(p,citrine)};
-   draw(arc.slice(0,stage+1));draw(arc.slice(Math.max(0,10-stage)));
-   const j=stage<6?stage:Math.max(1,(i-4)*2-1)%9;
-   spark(...arc[j],2,paper,aqua);
-   if(stage>=6) {
-     stroke([[U+2,Y+9],[U+5,Y+16],[U+5,Y+23]],jade,2);
-     stroke([[U+4,Y+29],[U+2,Y+35],[U-3,Y+40]],jade,2);
-     if(i===7||i===8) {
-        spark(U+9,Y+25,i===7?5:3,paper,gold);
-        stroke([[U+15,Y+20],[U+20,Y+17]],gold,2);stroke([[U+15,Y+30],[U+20,Y+33]],gold,2)
-     }
-   }
+ if(guard){
+    // Slipstream. A three-vane starter folds out from the lower pod to catch
+    // the drive coupling on the brow. Offsets are relative to the sprung cab.
+    const [hubX,hubY,span,radius,twist,phase,lever]=[
+      [41,51,0,0,0,0,0],[43,49,0,0,0,0,1],[48,46,0,0,0,0,3],
+      [55,41,6,3,0,0,4],[67,34,16,7,2,1,6],[76,29,27,11,3,3,7],
+      [80,26,32,14,5,6,7],[80,23,35,15,6,9,7],[79,21,35,16,7,12,5],
+      [79,22,33,15,6,15,4],[81,22,34,15,5,18,5],[82,23,35,15,3,21,7],
+      [78,27,27,11,2,0,6],[66,35,14,6,1,2,3],[49,45,3,2,0,3,1]
+    ][i];
+    const cx=x+hubX,cy=y+hubY;
+    const shine=i===7||i===8, active=i>=5&&i<=11;
+    // The pilot pulls down the long reverse lever. The aft flywheel charges
+    // through a set of shutters that progressively choke on the rebound.
+    if(lever){
+      const A=60+x-round(lever*.7),B=30+y-lever;
+      g.line(x+61,y+34,A,B,ink,3);g.line(x+61,y+33,A,B,clay);
+      g.line(x+48+slip,y+28,A-1,B,umber,5);g.line(x+48+slip,y+27,A-1,B-1,rose,3);
+      g.line(x+48+slip,y+26,A-2,B-2,clay);
+      g.rect(A-2,B-2,A+1,B+1,tan);g.rect(A-2,B-2,A,B,paper);
+      g.line(A+1,B-1,A+1,B+1,clay);g.line(A-1,B-3,A+1,B-3,gold);
+      if(lever>4){
+        g.line(39+x+slip,y+17+nod,41+x+slip,y+18+nod,clay);
+        g.line(43+x+slip,y+18+nod,46+x+slip,y+17+nod,clay);
+        g.line(x+40+slip,y+24+nod,x+44+slip,y+24+nod,umber);
+      }
+    }
+    if(i>=2&&i<=13){
+      const t=x+24,b=fly+13;
+      g.oval(t,b,5,6,clay);g.oval(t,b,4,5,umber);g.oval(t,b,3,4,shadow);
+      const vents=[[0,-5],[2,-4],[3,-2],[3,0],[3,2],[2,4],[0,5],[-2,4],[-3,2],[-3,0],[-3,-2],[-2,-4]];
+      for(let a=0;a<12;a+=4){
+        const [u,v]=vents[(phase+a)%12],[m,n]=vents[(phase+a+1)%12];
+        g.line(t+round(m*.4),b+round(n*.4),t+u,b+v,active?lime:jade,2);
+        dot(t+u,b+v,active?citrine:lime);
+      }
+      g.rect(t-1,b-1,t+1,b+1,shine?paper:gold);
+    }
+    if(i>=2&&i<=13){
+      // The second link stays below the cockpit and foreshortens when the
+      // runner hunkers down. Polished ram, lock collar and enamel outer shell.
+      const u=x+arm+37,v=armY+47;
+      const ex=x+round((hubX+42)*.5),ey=y+46+round((hubY-29)*.12);
+      g.line(u,v,ex,ey,ink,10);g.line(u,v-2,ex,ey-2,shadow,7);
+      g.line(u,v-3,ex,ey-3,jade,4);g.line(u,v-4,ex,ey-4,lime);
+      g.line(ex,ey,cx,cy,ink,9);g.line(ex,ey-1,cx,cy-1,shadow,7);
+      g.line(ex,ey-2,cx,cy-2,clay,4);g.line(ex,ey-3,cx,cy-3,tan,2);
+      g.line(ex+1,ey-3,cx,cy-3,active?citrine:gold);
+      if(ex-u>10){
+        g.poly([[u-1,v-6],[u+6,v-6],[ex-4,ey-4],[ex-4,ey+1],[u+1,v+2]],jade);
+        stroke([[u-1,v-5],[u+6,v-5],[ex-4,ey-3]],lime,2);
+        g.line(u+1,v-4,u+5,v-4,shine?paper:citrine);
+        for(let j=1;j<=3;j++){
+          g.line(u+j*3-2,v-2,u+j*3-1,v,shadow);
+          dot(u+j*3-1,v-2,shine?citrine:lime);
+        }
+      }
+      g.oval(ex,ey,6,5,shadow);g.oval(ex,ey-1,5,4,jade);
+      g.oval(ex,ey-1,3,3,ink);g.oval(ex,ey-1,2,2,active?aqua:lime);
+      g.line(ex-3,ey-4,ex+1,ey-5,lime);dot(ex,ey-2,paper);
+    }
+    if(i===1||i===2||i===14){
+      spark(x+74+snout,y+12,i===2?3:1);
+      spark(cx,cy,2,paper,lime);
+    }
+    if(!span)return;
+    // A 24-stop elliptical track drawn in perspective. Each curved vane has
+    // separate leading bevel, shadow, and slipstream cutout, with a gap
+    // between blade tips to show the blades tracking through the bearing.
+    const track=[[0,-32],[4,-31],[8,-28],[11,-23],[13,-16],[15,-8],
+       [15,0],[15,8],[13,16],[11,23],[8,28],[4,31],
+       [0,32],[-4,31],[-8,28],[-11,23],[-13,16],[-15,8],
+       [-15,0],[-15,-8],[-13,-16],[-11,-23],[-8,-28],[-4,-31]];
+    function at(j,z=1,d=0){
+       const [u,v]=track[(j+48)%24];
+       return [cx+d+round(z*(u*radius/15-v*twist/32)),cy+round(v*z*span/32)]
+    }
+    function arc(start,steps,z,c,w=1,d=0){
+       stroke(Array.from({length:steps+1},(_,n)=>at(start+n,z,d)),c,w)
+    }
+    function facet(pts,c,offset=0){
+       g.poly(pts.map(([j,z])=>at(j,z,offset)),c)
+    }
+    if(span>7){
+      const [u,v]=at(0,.7);
+      const ax=x+73+snout,ay=y+12;
+      if(i<12){
+        stroke([[ax,ay],[u+1,ay],[u,v]],jade,3);stroke([[ax-1,ay-1],[u,ay-1],[u,v]],citrine);
+        g.line(ax-4,ay-2,ax+1,ay-2,active?paper:lime);
+      }
+      arc(0,24,.87,shadow,4,-2);
+      arc(0,24,.87,jade,2,-2);
+      arc(0,24,.87,shine?paper:lime,1,-2);
+      for(const j of [phase,phase+8,phase+16]){
+        const blade=[[j-1,.19],[j+1,.62],[j+2,.9],[j+4,1],[j+7,.97],[j+5,.84],[j+4,.7],[j+3,.23]];
+        facet(blade,shadow,-2);
+        facet(blade,active?jade:shadow);
+        facet([[j+1,.64],[j+2,.91],[j+4,1],[j+6,.98],[j+4,.81],[j+3,.54],[j+1,.24]],shine?citrine:lime);
+        facet([[j+3,.54],[j+4,.8],[j+6,.97],[j+4,.71],[j+3,.25]],active?aqua:jade);
+        arc(j+2,3,.97,active?paper:citrine);
+        arc(j+1,2,.65,active?citrine:aqua);
+        stroke([at(j+1,.34),at(j+2,.58),at(j+4,.85)],shine?paper:jade);
+        dot(...at(j+4,.9),paper);
+        if(active){
+          arc(j+1,5,1.04,shine?paper:aqua,2);
+          arc(j+1,3,1.08,citrine);
+          arc(j+4,2,1.16,lime);
+          dot(...at(j+7,1.16),citrine);
+        }
+      }
+    }
+    // Concentric lock rings and a white ceramic spindle.
+    const r=span<12?2:span<22?4:6;
+    g.oval(cx,cy,r,r+2,ink);g.oval(cx+1,cy,r-1,r+1,clay);
+    g.oval(cx+2,cy-1,r-1,r,gold);g.oval(cx+3,cy,r-2,r-1,umber);
+    g.oval(cx+3,cy,Math.max(1,r-3),r-2,shine?paper:active?citrine:jade);
+    g.line(cx,cy-r,cx+3,cy-r,paper);
+    if(active){
+      g.oval(cx+3,cy,2,3,shine?citrine:jade);
+      g.line(cx+3,cy-2,cx+4,cy-1,paper);
+      g.line(cx+1,cy+5,cx+3,cy+5,tan);
+    }
+    if(active){
+      // Thin ribbons of exhaust spiral over the cowl and clear the cockpit.
+      const sweep=[0,1,3,6,8,6,3][i-5];
+      const [a1,b1]=at(1,1.08),[a2,b2]=at(12,1.05);
+      stroke([[a1,b1],[a1-8,b1-1],[a1-18-sweep,b1+1],[a1-24-sweep,b1+4]],aqua);
+      stroke([[a1-7,b1-3],[a1-15-sweep,b1-2]],citrine);
+      stroke([[a2,b2],[a2-11,b2+1],[a2-19-sweep,b2-2]],jade);
+      spark(...at(phase+3,1.06),i===7?3:1,paper,citrine);
+      spark(...at(phase+14,1.04),1,paper,aqua);
+    }
+    if(i===6){
+      g.poly([[102,cy],[108,cy-2],[114,cy-1],[111,cy],[114,cy+2],[108,cy+2]],gold);g.line(105,cy,113,cy,paper);
+    }
+    if(i===7||i===8){
+      const U=cx+radius,V=cy-(i===8?6:1);
+      const burst=[[U-7,V-5],[U-3,V-2],[U-5,V-15],[U+1,V-6],[U+12,V-18],[U+5,V-4],
+        [U+16,V-6],[U+6,V],[U+15,V+4],[U+4,V+3],[U+7,V+12],[U,V+4],[U-6,V+9],[U-3,V+2],[U-10,V+1],[U-4,V-1]];
+      g.poly(burst,i===7?gold:citrine);
+      g.poly([[U-3,V-11],[U+1,V-3],[U+7,V-10],[U+3,V-2],[U+11,V-3],[U+4,V],[U+8,V+3],[U+1,V+2],[U+3,V+8],[U-2,V+2],[U-7,V],[U-2,V-1]],paper);
+    }
+    if(i>=8&&i<=12){
+      const q=i-8;
+      // Reflected charge tears up and outward. A second spray ricochets
+      // from the lower rim a beat later, then breaks into single pixels.
+      const U=[102,106,110,112,113][q],V=[18,4,-8,-17,-24][q];
+      if(q<3){
+        g.poly([[U-8,V+14],[U-2,V],[U+3,V-5],[U+1,V+3]],gold);
+        g.line(U-4,V+7,U+2,V-4,paper,2);
+      }else spark(U,V,1,paper,gold);
+      for(const [a,b,c,d] of [[99,23,3,-5],[92,21,2,-8],[98,34,4,2],[93,42,2,5],[89,48,1,5],[97,30,4,-2]]){
+        const u=a+q*c,v=b+q*d+round(q*q*.25)-3;
+        if(q<3)g.line(u-c,v-d,u,v,q===0?paper:gold,q===0?2:1);
+        if(q===2||q===3)spark(u,v,1,paper,citrine);
+        if(q===4)dot(u,v,lime);
+      }
+    }
  }
 };

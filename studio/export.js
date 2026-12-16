@@ -1,24 +1,33 @@
 const fs=require("fs"),path=require('path'),{PNG}=require("pngjs"),{GIFEncoder}=require('gifenc'),{clipSizes,canvas,render}=require('./engine')
 const out=path.resolve(__dirname,'../mech-atlas')
 const roster={
-bolt:['Bolt','Piston punch','#6cd8fa',9,6],
-dash:['Dash','Jet rush','#afe85c',9,6],
-petal:['Petal','Heart burst','#ff90b4',9,6],
-moss:['Moss','Wild bloom','#9fda84',10,6],
-ember:['Ember','Steam stomp','#ffa46b',12,6],
-frost:['Frost','Glacier claw','#b9d5ff',11,6]}
+bolt:['Bolt','Piston punch','#6cd8fa',9],
+dash:['Dash','Jet rush','#afe85c',9],
+petal:['Petal','Heart burst','#ff90b4',9],
+moss:['Moss','Wild bloom','#9fda84',10],
+ember:['Ember','Steam stomp','#ffa46b',12],
+frost:['Frost','Glacier claw','#b9d5ff',11]}
+// Contact is synchronized across the roster, with different anticipation and recovery.
+// Individual entries correspond to the 16 authored cels, in milliseconds.
+const guards={
+ bolt:['Thunderlock',    [70,70,80,60,50,60,90,80,90,120,120,90,70,60,90,200]],
+ dash:['Slipstream',     [90,60,60,50,50,60,110,80,50,70,110,110,70,70,90,270]],
+ petal:['Parasol Waltz', [70,60,70,60,50,70,100,80,70,90,100,90,80,80,90,240]],
+ moss:['Briar Rampart',  [60,70,80,70,60,60,80,80,80,110,110,90,80,80,90,200]],
+ ember:['Boiler Lock',   [60,70,90,60,50,60,90,80,90,100,110,90,70,80,90,210]],
+ frost:['Rimebreak',     [60,70,80,70,80,50,70,80,90,100,110,60,70,90,90,230]]
+}
 const times={
 board:[350,130,100,90,90,130,80,70,70,70,70,70,80,90,110,90,70,70,60,100,90,100,120,170],
 idle:[170,110,100,110,120,120,140,150,100,90,110,120,120,110,120,150],
 walk:Array(16).fill(70),
 attack:[80,70,70,80,90,110,60,50,40,60,60,60,60,70,70,80,80,80,90,130],
-hurt:[50,60,70,80,90,100,90,80,80,120],
-defend:[80,70,60,60,60,90,80,140,160,120,80,80,90,120]}
+hurt:[50,60,70,80,90,100,90,80,80,120]}
 function save(dir,file,buf){fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,file),buf)}
 function png(p){return PNG.sync.write(p,{deflateLevel:9})}
 function original(g,s){let p=new PNG({width:g.w*s,height:g.h*s});PNG.bitblt(g.png(s),p,g.ox*s,g.oy*s,p.width,p.height,0,0);return png(p)}
 function build(id){
-let folder=path.join(out,id),[name,move,color,peak,block]=roster[id]
+let folder=path.join(out,id),[name,move,color,peak]=roster[id]
 let g=canvas(id);g.part(0,0,g.w-1,g.h-1)
 save(folder,'original.png',original(g,4));save(folder,'original-native.png',original(g,1))
 const sizes=clipSizes(id),rows=Math.ceil(Object.values(sizes).reduce((a,n)=>a+n,0)/10)
@@ -27,6 +36,7 @@ const rest=render(id,"idle",0).data.join(";")
 let index=0,frames=[],pal=new Map([['#181c20',0]])
 for(let [a,n]of Object.entries(sizes)){
 let loop=a==='idle'||a==='walk',seq={loop,next:loop?a:'idle',duration:0,frames:[]}
+if(a==='defend')seq.name=guards[id][0]
 meta.animations[a]=seq
 let seen=new Set
 for(let i=0;i<n;i++){
@@ -36,18 +46,18 @@ let hash=cel.data.join(';')
 if(!i&&a===(id==='moss'?'board':'idle')&&hash!==g.data.join(';'))throw Error(id+' source mismatch')
 if(!loop&&i===n-1&&hash!==rest)throw Error(id+' '+a+' idle mismatch')
 if(seen.has(hash))throw Error(id+' '+a+' repeated frame '+i);seen.add(hash)
-let duration=times[a][i]
+let duration=a==='defend'?guards[id][1][i]:times[a][i]
 if(a==='attack'&&i===peak)duration=100
 if(a==='walk')duration=[70,50,60,90,80,60][Object.keys(roster).indexOf(id)]
 if(a==='idle'&&id==='moss')duration+=20
 if(a==='idle'&&id==='petal')duration-=20
-if(a==='defend'&&id==='moss'&&i>=5&&i<=9)duration+=30
 if(a==='attack'&&id==='ember'&&i>=8&&i<=10)duration=80
 let file=a+'/'+String(i).padStart(2,'0')+'.png'
 let item={index,file,x,y,w:160,h:128,duration,pivot:meta.pivot}
 if(a==='attack'&&i===peak)item.event='impact'
 if(a==='walk'&&(i===0||i===8))item.event='step'
 if(a==='hurt'&&i===0)item.event='hit'
+if(a==='defend'&&i===7)item.event='block'
 if(a==='board'&&i===18)item.event='seated'
 seq.frames.push(item);seq.duration+=duration;index++
 save(path.join(folder,a),path.basename(file),png(p))
@@ -69,6 +79,7 @@ for(let r=0;r<3;r++)px.fill(pal.get(c),d+r*480,d+r*480+3)}
 gif.writeFrame(px,480,384,{palette:i?undefined:palette,delay:duration,repeat:0})}
 save(folder,file,gif.bytes())
 }
+makeGif('defend.gif',frames.slice(meta.animations.defend.frames[0].index,meta.animations.defend.frames.at(-1).index+1))
 if(sizes.board){
  const board=frames.slice(-sizes.board)
  makeGif('board.gif',[...board.slice(0,-1),{...board.at(-1),duration:980}])
@@ -87,5 +98,31 @@ save(out+'/licenses',name+'.txt',fs.readFileSync(root+'/LICENSE'))
 }
 save(out,'index.html',html)
 }
-if(process.argv[2]!=='gallery')Object.keys(roster).forEach(build)
+// Align by pose for the comparison reel. Each individual GIF uses its own timing.
+function compareGuards(){
+ const ids=Object.keys(roster)
+ const poses=guards.bolt[1].map((_,i)=>ids.map(id=>render(id,'defend',i)))
+ const pal=new Map([['#181c20',0]])
+ for(const row of poses)for(const g of row)for(const c of g.data)if(c&&!pal.has(c))pal.set(c,pal.size)
+ if(pal.size>256)throw Error('Comparison palette overflow')
+ const palette=[...pal.keys()].map(c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)))
+ const gif=GIFEncoder()
+ const width=960,height=480
+ for(const [i,row] of poses.entries()){
+  const pixels=new Uint8Array(width*height)
+  row.forEach((g,k)=>{
+   const left=k%3*320,top=Math.floor(k/3)*240
+   g.data.forEach((c,j)=>{
+    if(!c)return
+    const x=left+(j%160)*2,y=top+Math.floor(j/160)*2
+    if(y>=top+240)throw Error('Defense comparison crop')
+    const offset=width*y+x
+    pixels[offset]=pixels[offset+1]=pixels[offset+width]=pixels[offset+width+1]=pal.get(c)
+   })
+  })
+  gif.writeFrame(pixels,width,height,{palette:i?undefined:palette,delay:guards.bolt[1][i],repeat:0})
+ }
+ save(out,'defenses.gif',gif.bytes())
+}
+if(process.argv[2]!=='gallery'){Object.keys(roster).forEach(build);compareGuards()}
 if(fs.existsSync(__dirname+'/gallery.html'))gallery()

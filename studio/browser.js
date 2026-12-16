@@ -12,7 +12,7 @@ const root=path.resolve(__dirname,'../mech-atlas')
     await page.waitForSelector('.frame')
     const snap=async name=>{if(process.env.SNAPSHOTS)await page.screenshot({path:path.join(process.env.SNAPSHOTS,name+'.png'),fullPage:true})}
     await snap('home')
-    for(const [j,[a,n]]of Object.entries({idle:16,walk:16,attack:20,hurt:10,defend:14}).entries()){
+    for(const [j,[a,n]]of Object.entries({idle:16,walk:16,attack:20,hurt:10,defend:16}).entries()){
       await page.keyboard.press(String(j+1))
       assert.equal(await page.locator('.frame').count(),n)
       for(let i=0;i<n;i++){
@@ -26,6 +26,13 @@ const root=path.resolve(__dirname,'../mech-atlas')
         }
       }
     }
+    await page.goto('file://'+root+'/index.html#defend')
+    await page.reload()
+    await page.waitForSelector('.frame')
+    assert.equal(await page.locator('#clip').textContent(),'Thunderlock')
+    assert.equal(await page.locator('.frame').count(),16)
+    await page.click('.frame:nth-child(8)')
+    await snap('block')
     const board=page.getByRole('button',{name:'Board Moss'})
     await board.click()
     assert.equal(await page.locator('#actor').textContent(),'Moss')
@@ -87,6 +94,6 @@ const root=path.resolve(__dirname,'../mech-atlas')
       if(width===390)await snap('mobile')
     }
     assert.deepEqual(errors,[])
-    console.log('Offline preview verified • 480 canvas frames, boarding transition, controls, downloads and responsive layouts')
+    console.log('Offline preview verified • 492 canvas frames, boarding transition, controls, downloads and responsive layouts')
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

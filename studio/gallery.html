@@ -223,7 +223,7 @@ manual=i;now=frames.slice(0,i).reduce((n,f)=>n+f.duration,0);transport();draw(tr
 function toggle(){manual=null;playing=!playing;transport();draw(true)}
 function rebuild(){
 let d=roster[active];document.documentElement.style.setProperty('--accent',d.color)
-$('actor').textContent=d.name;$('clip').textContent=action==='attack'?d.move:title(action);$('cliptime').textContent=(seq().duration/1000).toFixed(2)+' s'
+$('actor').textContent=d.name;$('clip').textContent=action==='attack'?d.move:seq().name||title(action);$('cliptime').textContent=(seq().duration/1000).toFixed(2)+' s'
 tabs.forEach((t,j)=>on(t,action===clips[j]));roster.forEach((r,j)=>{r.cell.classList.toggle('active',j===active);on(r.cell,j===active);on(r.btn,j===active)})
 film.replaceChildren();film.style.setProperty('--n',seq().frames.length)
 seq().frames.forEach((f,j)=>{
@@ -268,7 +268,7 @@ else if(/^[1-6]$/.test(e.key))change(clips[+e.key-1])
 })
 async function start(){
 await Promise.all(roster.map(async d=>{d.img=new Image();d.img.src='data:image/png;base64,'+d.sheet;await d.img.decode()}))
-roster.forEach(cell);rebuild();new ResizeObserver(layout).observe(stage)
+roster.forEach(cell);if(location.hash==='#defend')action='defend';rebuild();new ResizeObserver(layout).observe(stage)
 let then=performance.now()
 function tick(t){
 if(playing&&!document.hidden){

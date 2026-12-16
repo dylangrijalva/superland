@@ -71,20 +71,24 @@ const hurt=[
  [-1,-1, -1,-1, 0,0, 0,1,0, 1,0,0],
  idle[0]
 ]
+// Inhale, draw the lever, drive the retaining shoes apart, set the lock.
+// The cab slides *behind* the planted toes when the ram bottoms out.
 const defend=[
- [0,1, 0,0, 0,0, 1,-1,-1, 0,0,0],
- [-1,2, -2,-2, 0,0, 2,-2,-1, 0,1,-1],
- [-2,4, -5,0, 2,-1, 4,-2,0, -1,1,-1],
- [-2,5, -5,0, 4,0, 6,0,1, -1,2,0],
- [-2,5, -5,0, 4,0, 7,1,2, -1,2,1],
- [-2,5, -5,0, 4,0, 7,2,2, -1,2,1],
- [-4,6, -5,0, 4,0, 5,3,2, -1,2,0],
- [-5,7, -5,0, 4,0, 5,3,1, -1,2,-1],
- [-4,6, -5,0, 4,0, 6,2,1, -1,2,1],
- [-3,5, -5,0, 4,0, 7,1,2, -1,2,1],
- [-2,4, -5,0, 3,-1, 5,0,1, 0,1,1],
- [-1,2, -3,-2, 1,0, 3,-1,0, 0,1,1],
- [0,0, -1,-1, 0,0, 1,-1,0, 0,1,0],
+ [0,-1, 0,0, 0,0, -1,0,-1, 0,0,-1],
+ [-2,-2, -3,-3, 0,0, -3,2,-2, 1,-1,-1],
+ [-5,2, -8,-2, 0,0, -4,4,-2, 1,1,1],
+ [-6,6, -11,0, 3,-4, 0,3,-1, 0,2,2],
+ [-2,4, -11,0, 7,-2, 6,0,1, -1,2,1],
+ [3,3, -11,0, 9,0, 10,1,2, -1,1,-1],
+ [4,4, -11,0, 9,0, 10,1,2, 0,1,1],
+ [2,6, -11,0, 9,0, 9,0,2, 0,1,-2],
+ [-6,10, -11,0, 9,0, 6,-1,1, -2,2,-2],
+ [-8,9, -11,0, 9,0, 9,-1,1, -1,3,1],
+ [-4,6, -11,0, 9,0, 12,0,2, 0,2,2],
+ [0,4, -11,0, 9,0, 12,0,2, 1,1,1],
+ [1,2, -10,0, 6,-3, 8,0,1, 1,0,-1],
+ [-1,0, -7,-3, 1,0, 4,0,0, 0,-1,-1],
+ [0,-1, -2,-2, 0,0, 1,0,-1, 0,0,0],
  idle[0]
 ]
 const poses={idle,walk,attack,hurt,defend}
@@ -241,7 +245,7 @@ module.exports=function(g,a,i){
    box(x+5,y+37,x+7,y+39,K);line(x+4,y+37,x+5,y+36,T);line(x+7,y+37,x+8,y+37,C)
    box(x+14,y+38,x+17,y+38,R);line(x+15,y+39,x+17,y+39,O)
  }
- const sway=walk?[1,1,0,-1,-2,-1,0,1,-1,-1,0,1,2,1,0,-1][i]:slam?[-0,0,0,0,0,0,-1,-2,-3,-3,-2,0,1,2,2,1,1,0,0,0][i]:hit?m:0
+ const sway=walk?[1,1,0,-1,-2,-1,0,1,-1,-1,0,1,2,1,0,-1][i]:slam?[-0,0,0,0,0,0,-1,-2,-3,-3,-2,0,1,2,2,1,1,0,0,0][i]:hit?m:brace?[0,1,2,2,-1,-2,-1,1,4,3,1,-2,-2,0,1,0][i]:0
  for(const [u,v,c] of art.shoes){
    const d=round(sway*(v-60)/6)
    g.p(u+dx+d,v+dy-(v>63&&Math.abs(d)>1?1:0)+(u>43&&idle&&i>=5&&i<=8?-1:0),c)
@@ -252,7 +256,7 @@ module.exports=function(g,a,i){
  }
  part('pilot',dx+px,dy+py)
  const faceX=dx+px,faceY=dy+py
- if(idle&&i===9||hit&&i<=5||brace&&i>=5&&i<=8||slam&&i===13){
+ if(idle&&i===9||hit&&i<=5||brace&&i>=7&&i<=9||slam&&i===13){
    for(const u of [40,45]){
     box(faceX+u,faceY+28,faceX+u+1,faceY+29,C)
     line(faceX+u-1,faceY+29,faceX+u+1,faceY+29,B)
@@ -303,27 +307,229 @@ module.exports=function(g,a,i){
    const pipes=[1,2,3,3,4,4,4,4,4,4,3,2,1][i-3]
    for(let r=0;r<pipes;r++)line(ux+64,uy+36-r*2,ux+66,uy+36-r*2,(i>=8&&i<=12)?Y:O)
  }
- // Retractable guard unfolds in four brass panels. Narrow polished edges
- // catch the light in succession, then absorb and return a small impact.
- if(brace&&i>=2&&i<=11){
-   const reach=[0,0,2,7,14,20,22,22,21,18,11,4,0,0][i]
-   const x=ux+69,y=uy+32
-   for(let sign of [-1,1]){
-     const d=sign*reach,t=y+d
-     poly([[x-2,y],[x+7,y],[x+5,y+round(.55*d)],[x-1,t],[x-5,t-sign],[x-2,y+round(.35*d)]],B)
-     poly([[x,y],[x+5,y],[x+4,y+round(.55*d)],[x-1,t-sign],[x-3,t-2*sign],[x,y+round(.35*d)]],R)
-     line(x+6,y,x+5,y+round(.55*d),O,2)
-     line(x+5,y+round(.55*d),x-1,t,Y,2)
-     line(x+4,y+round(.55*d),x-2,t,O)
-     if(reach>7){
-       line(x,y+round(.47*d),x+5,y+round(.52*d),B)
-       line(x,y+round(.47*d)+sign,x+4,y+round(.52*d)+sign,Y)
-       g.p(x+1,y+round(.3*d),C)
+ // Boiler Lock. A central cylinder drives two nested shutters against
+ // their stops. The far edge and the near bevel have different depths.
+ if(brace&&i<15){
+   const [push,up,down,phase]=[
+     [0,0,0,0],[0,0,0,0],[3,3,3,0],[7,10,10,1],
+     [11,22,25,2],[13,32,40,3],[13,34,42,4],[10,33,41,4],
+     [6,30,38,3],[7,32,39,3],[11,34,41,4],[13,34,43,5],
+     [10,25,28,6],[6,13,14,7],[2,3,3,0]
+   ][i]
+   const x=ux+68+push,y=uy+34
+   const full=i>=5&&i<=11,hot=i===7||i===8
+   // The pilot grabs and pushes the hand lever. Jaw sets, head ducks.
+   const j=[0,-2,-4,-5,-2,2,3,2,-2,-3,0,2,0,-1,0][i]
+   if(i>0&&i<14){
+     const sx=dx+36,sy=dy+38,gripX=dx+45+j,gripY=dy+39-Math.abs(j>0?0:j)
+     line(dx+46,dy+45,gripX,gripY,B,3)
+     line(dx+47,dy+44,gripX+1,gripY,Y)
+     line(sx,sy-1,sx+2,sy+4,K,4)
+     line(sx+2,sy+3,gripX,gripY,B,4)
+     line(sx+2,sy+3,gripX,gripY,T,2)
+     box(gripX-1,gripY-2,gripX+2,gripY+1,B)
+     box(gripX-1,gripY-1,gripX+1,gripY,C)
+     g.p(gripX+2,gripY+1,T)
+     if(i>=4&&i<=11){
+       line(faceX+39,faceY+27,faceX+42,faceY+28,K)
+       line(faceX+45,faceY+28,faceX+47,faceY+27,K)
+       line(faceX+41,faceY+34,faceX+44,faceY+34,B)
+       if(hot)line(faceX+41,faceY+34,faceX+44,faceY+34,W)
      }
-     if(i===6||i===7)line(x+7,y,x+6,y+round(.55*d),W)
    }
-   g.oval(x+2,y,5,5,B);g.oval(x+2,y,4,4,Y);g.oval(x+2,y,3,3,O)
-   path([[x,y],[x+2,y-2],[x+4,y],[x+2,y+2],[x,y]],i===6?W:C)
+   // Flyback pressure escapes from the side valves in two offset pulses.
+   if(i>0&&i<=12){
+     const v=dx+14,h=dy+22
+     for(let k=0;k<3;k++){
+       const heat=phase<=1?O:hot?W:phase<4?Y:O
+       line(v+k*3-3,h+1,v+k*3-3,h+1-Math.min(4,phase),heat)
+     }
+     line(dx+5,dy+36+m,dx+7,dy+36+m,i===7?W:Y)
+     line(dx+15,dy+36+m,dx+17,dy+36+m,i===7?W:Y)
+   }
+   if(i>=2){
+     // Brace the wrist on the thigh, then drive the two parallel pistons.
+     for(const [ax,ay,bx,by] of [
+       [dx+51,dy+52,ux+61,uy+43],
+       [dx+54,dy+57,ux+66,uy+46],
+       [ux+65,uy+29,x-5,y-6],
+       [ux+65,uy+39,x-5,y+6]
+     ]){
+       line(ax,ay,bx,by,K,5)
+       line(ax,ay,bx,by,T,3)
+       line(ax,ay-1,bx,by-1,C)
+       line(ax,ay+1,bx,by+1,B)
+     }
+     joint(dx+54,dy+54,4)
+     line(ux+63,uy+30,ux+66,uy+30,Y)
+     line(ux+63,uy+39,ux+66,uy+39,O)
+     // Faceted bulkhead leaves: a telescoping inner piston, a pair of
+     // sliding armor plates with cut corners and a chamfered ground shoe.
+     for(const side of [-1,1]){
+       const reach=side<0?up:Math.min(down,79-y)
+       const q=(u,v)=>[x+u,y+side*v]
+       const edge=(a,b,c,d,col,w=1)=>line(...q(a,b),...q(c,d),col,w)
+       const panel=(v,c)=>poly(v.map(([a,b])=>q(a,b)),c)
+       if(reach<4)continue
+       const slope=round(reach*.23)
+       edge(-7,0,-slope-7,reach-5,K,6)
+       edge(-7,0,-slope-7,reach-5,T,4)
+       edge(-5,0,-slope-5,reach-5,C)
+       edge(-9,0,-slope-9,reach-5,R)
+       for(let k=0;k<2;k++){
+         const end=reach-k*Math.min(round(.43*reach),17)
+         const start=Math.max(0,end-19)
+         const rise=end-start
+         if(rise<5)continue
+         const a=round(-start*.23),b=round(-end*.23)
+         panel([[a-10,start],[a+10,start],[b+9,end-1],[b+6,end+2],[b-8,end+2],[b-11,end-1]],K)
+         panel([[a-9,start],[a+9,start],[b+8,end-2],[b+5,end],[b-7,end],[b-10,end-2]],B)
+         panel([[a-7,start],[a+7,start],[b+6,end-3],[b+4,end-1],[b-5,end-1],[b-8,end-3]],R)
+         panel([[a-5,start],[a+2,start],[b+1,end-4],[b-3,end-3],[b-6,end-5]],O)
+         edge(a+5,start,b+4,end-3,Y,3)
+         edge(a+7,start,b+6,end-3,hot?W:O,2)
+         edge(a+8,start,b+7,end-3,hot?W:Y)
+         edge(b-7,end-1,b+5,end-1,side<0?Y:O)
+         edge(b-7,end,b+5,end,side<0?C:R)
+         edge(a-7,start,b-7,end-3,side<0?O:B)
+         if(rise>10){
+           // Recessed black louvers and copper rivets.
+           for(let j=0;j<3;j++){
+             const v=end-4-j*3,u=round(-v*.23)
+             edge(u-4,v,u+1,v,B,2)
+             edge(u-4,v-1,u+1,v-1,side<0?Y:R)
+           }
+           for(const u of [-7,3]){g.p(...q(b+u,end-2),C);g.p(...q(b+u,end-3),B)}
+         }
+       }
+       if(reach>=17){
+         const a=-slope
+         panel([[a-11,reach-1],[a-9,reach-5],[a+8,reach-5],[a+10,reach-1],[a+9,reach+2],[a-11,reach+2]],B)
+         panel([[a-10,reach-1],[a-8,reach-4],[a+8,reach-4],[a+9,reach],[a-10,reach]],Y)
+         for(const u of [-8,-3,2])panel([[a+u,reach],[a+u+2,reach],[a+u+4,reach-4],[a+u+2,reach-4]],B)
+         edge(a-8,reach-4,a+7,reach-4,O)
+         edge(a-9,reach+1,a+8,reach+1,side<0?C:R)
+         if(side===1&&reach>33){
+           // Flatten against the floor without letting the foot slide through.
+           const floor=Math.min(81,y+reach+3)
+           box(x+a-12,floor-3,x+a+11,floor,K)
+           box(x+a-10,floor-3,x+a+9,floor-2,O)
+           line(x+a-8,floor-3,x+a+8,floor-3,Y)
+           for(const z of [-8,-1,6])box(x+a+z,floor-1,x+a+z+2,floor,B)
+         }
+       }
+     }
+     // Flywheel is visible at every stage of deployment. The three ring
+     // bands step down toward a dark well containing the furnace light.
+     const r=[0,0,4,7,10,11,11,11,11,11,11,11,10,7,4][i]
+     if(r>=7){
+       poly([[x-r-2,y-6],[x-r+1,y-r],[x+4,y-r-1],[x+r,y-7],[x+r+1,y+6],[x+5,y+r],[x-r+2,y+r],[x-r-2,y+7]],K)
+       box(x-r-1,y-7,x+r,y+7,B)
+       line(x+r,y-6,x+r,y+6,O,3)
+       line(x+r+1,y-5,x+r+1,y+5,hot?W:Y)
+     }
+     for(const [d,col]of [[0,K],[1,O],[2,Y],[3,B],[4,R],[5,K]])if(r>d)g.oval(x,y,r-d,r-d,col)
+     if(r>=7){
+       const circle=[[0,-8],[3,-7],[6,-6],[7,-3],[8,0],[7,3],[6,6],[3,7],[0,8],[-3,7],[-6,6],[-7,3],[-8,0],[-7,-3],[-6,-6],[-3,-7]]
+       for(let j=0;j<16;j+=2){
+         const [u,v]=circle[(j+phase)%16]
+         const u1=x+round(u*(r-2)/8),v1=y+round(v*(r-2)/8)
+         const u2=x+round(u*(r-5)/8),v2=y+round(v*(r-5)/8)
+         line(u1,v1,u2,v2,j%4?O:Y,1);g.p(u1,v1,v1>y?B:W)
+       }
+       if(r>=10){
+         g.oval(x,y,5,5,K)
+         // Three asymmetrical tongues of fire keep the core readable at 1×.
+         poly([[x-4,y],[x-3,y-3],[x-2,y-1],[x+1,y-5],[x+1,y-2],[x+3,y-3],[x+4,y+1],[x+2,y+4],[x-2,y+4]],O)
+         poly([[x-3,y+1],[x-1,y-1],[x-1,y+1],[x+2,y-2],[x+2,y+2],[x,y+4],[x-2,y+3]],Y)
+         if(full){
+           line(x,y+2,x+1,y,W,2)
+           g.p(x+(i%2?0:1),y-4,i===8?W:Y)
+         }
+       }else g.oval(x,y,2,2,Y)
+     }
+     if(full){
+       const t=i-5
+       line(x-3,y-10,x+3,y-10,t<=3?W:Y)
+       if(t>=1&&t<=4)line(x+4,y-17,x+7,y-6,t===2?W:Y)
+     }
+   }
+   // Locking heel and dirt kicked backward by the load on the return spring.
+   if(i>=3&&i<=12){
+     const k=[2,5,8,8,8,11,11,9,7,3][i-3]
+     const a=rx+15,b=79+ry
+     poly([[a+2,b-7],[a+4,b-4],[a-k+2,b+2],[a-k-3,b+2],[a-k,b-1]],B)
+     line(a,b-5,a-k,b,O,2);line(a,b-6,a-k,b-1,Y)
+     joint(a,b-5,3)
+   }
+   if(i>=1&&i<=8)steam(13,11,i-1,1)
+   if(i>=4&&i<=10)steam(2,27,i-4,1,-1)
+   if(i>=7&&i<=14){
+     const h=i-7
+     steam(7,15,h,2,-1)
+     steam(22,17,h-1,1,1)
+     // Relief nozzle below the gauge throws a short jet straight back,
+     // then breaks into three drifting curls as the valve clicks shut.
+     if(h<4){
+       const ex=dx+1,ey=dy+39+m,reach=[4,14,17,10][h]
+       box(ex-2,ey-1,ex+1,ey+3,B)
+       line(ex-2,ey,ex-2,ey+2,O)
+       poly([[ex-3,ey],[ex-3-reach,ey-3],[ex-1-reach,ey],[ex-4-reach,ey+3],[ex-6,ey+2]],T)
+       line(ex-3,ey,ex-1-reach,ey-1,C,2)
+       if(h<3)line(ex-3,ey+1,ex-2-round(reach*.66),ey,W)
+     }
+     if(h>=1&&h<=6){
+       const ex=[0,-20,-25,-28,-30,-32,-33][h],ey=[0,47,45,42,38,34,30][h]
+       const r=[0,3,5,5,4,3,1][h]
+       g.oval(ex,ey,r,r,T)
+       g.oval(ex+3,ey+1,r,r-1,T)
+       g.oval(ex,ey-1,r,r-1,C)
+       g.oval(ex+round(r*.7),ey+1,r-1,Math.max(0,r-2),C)
+       if(h<4){
+         line(ex-r+1,ey-2,ex-1,ey-r+1,W,2)
+         line(ex-1,ey+2,ex+1,ey+1,T)
+       }else{
+         line(ex+2,ey+3,ex+4,ey+2,T)
+         g.p(ex-4,ey+3,C)
+       }
+     }
+     steam(-12,46,h-2,1,-1)
+     if(h<5){
+       const u=rx+8-h*5
+       line(u,81,u+4+h*2,81,h<2?Y:T)
+       line(u-2,79-h,u+4,80-h,h<2?O:B)
+       g.p(u-5,79-h*2,h<3?C:T)
+     }
+   }
+   if(i===5||i===6){
+     const z=i-5
+     line(88+z*4,81,98+z*4,80,Y);line(91+z*4,79,96+z*4,75-z*3,O)
+   }
+   // A sharp contact, reflected shards and an expanding crown of sparks.
+   if(i>=7&&i<=13){
+     const t=i-7,u=99,v=39
+     if(t===0){
+       poly([[u-2,v-4],[u-10,v-18],[u+1,v-8],[u+7,v-20],[u+6,v-7],[u+15,v-10],[u+9,v-1],[u+17,v+2],[u+7,v+4],[u+14,v+15],[u+2,v+7],[u-4,v+17],[u-5,v+6],[u-14,v+8],[u-7,v]],O)
+       poly([[u-1,v-3],[u-5,v-13],[u+2,v-5],[u+9,v-12],[u+6,v-4],[u+16,v-3],[u+5,v+2],[u+10,v+10],[u+2,v+4],[u-3,v+13],[u-3,v+4],[u-12,v],[u-4,v-1]],Y)
+       poly([[u-8,v-2],[u-1,v-2],[u+4,v-11],[u+3,v-2],[u+13,v-1],[u+4,v+2],[u+6,v+7],[u,v+3],[u-6,v+7],[u-3,v+1]],W)
+     }
+     if(t===1||t===2){
+       for(let s of [-1,1]){
+         const X=86+t*2
+         path([[X,v+s*5],[X+3,v+s*13],[X-2,v+s*20],[X-8,v+s*26]],t===1?W:Y)
+         line(X+5,v+s*5,X+8,v+s*12,Y,2)
+       }
+     }
+     for(const [vx,vy,len]of [[-4,-7,4],[-1,-8,6],[3,-6,5],[6,-4,5],[7,1,3],[4,5,3],[2,6,4],[-2,7,5],[-4,5,2]]){
+       const ax=u+vx*(t+1),ay=v+vy*(t+1)+round(t*t*.5)
+       if(ax>115||ay>79||ay<0)continue
+       const d=t>=4?1:len,w=t<=1&&len>3?2:1
+       const ex=ax+round(vx*d/7),ey=ay+round(vy*d/7)
+       if(ex>116||ey>81)continue
+       line(ax,ay,ex,ey,t<2?Y:t<4?O:R,w)
+       if(t<=4)g.p(ex,ey,t<2?W:Y)
+     }
+   }
  }
  // Exhaust and debris are broken into intentionally offset beats.
  if(idle){
@@ -398,8 +604,8 @@ module.exports=function(g,a,i){
      steam(65,81,j-2,1)
    }
  }
- if(hit||brace){
-   const n=hit?i:i-6,x=hit?55:77,y=hit?33:39
+ if(hit){
+   const n=i,x=55,y=33
    if(n>=0&&n<5){
      for(const [u,v] of [[6,0],[4,4],[2,-6],[-4,-4],[5,-3],[-2,5],[-5,1]]){
        const X=x+u*(n+1),V=y+v*(n+1)+n*n
@@ -409,7 +615,7 @@ module.exports=function(g,a,i){
      }
      if(n===0)poly([[x-4,y-9],[x,y-2],[x+11,y-7],[x+4,y],[x+7,y+6],[x,y+3],[x-7,y+9],[x-3,y+2],[x-8,y-2],[x-3,y-2]],W)
    }
-   if(hit&&i<9){
+   if(i<9){
      steam(1,11,i-1)
      steam(-5,33,i-2)
      if(i>=4&&i<=7)line(8-(i-4)*3,81,15-(i-4)*3,81,T)
