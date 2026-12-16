@@ -26,6 +26,35 @@ const root=path.resolve(__dirname,'../mech-atlas')
         }
       }
     }
+    const board=page.getByRole('button',{name:'Board Moss'})
+    await board.click()
+    assert.equal(await page.locator('#actor').textContent(),'Moss')
+    assert.equal(await page.locator('.cell:visible').count(),1)
+    assert.equal(await page.locator('.frame').count(),24)
+    assert.equal(await page.locator('#play').getAttribute('aria-label'),'Pause')
+    for(let i=0;i<24;i++){
+      const sample=await page.evaluate(i=>{
+        document.querySelectorAll('.frame')[i].click()
+        return document.querySelector('.cell.active canvas').toDataURL().split(',')[1]
+      },i)
+      const expected=PNG.sync.read(fs.readFileSync(path.join(root,'moss','board',String(i).padStart(2,'0')+'.png')))
+      assert.ok(PNG.sync.read(Buffer.from(sample,'base64')).data.equals(expected.data),'moss board '+i)
+      if(i===12)await snap('boarding')
+    }
+    await page.keyboard.press('ArrowLeft')
+    assert.equal(await page.locator('#position').textContent(),'23 / 24')
+    await page.click('#play')
+    await page.waitForFunction(()=>document.getElementById('clip').textContent==='Idle')
+    assert.equal(await page.locator('#actor').textContent(),'Moss')
+    assert.equal(await page.locator('.frame').count(),16)
+    await page.keyboard.press('6')
+    await page.click('#actors button:first-child')
+    assert.equal(await page.locator('#actor').textContent(),'Bolt')
+    assert.equal(await page.locator('#clip').textContent(),'Idle')
+    await board.click()
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('.cell:visible').count(),6)
+    assert.equal(await page.locator('#clip').textContent(),'Idle')
     await page.click('#actions button:nth-child(3)')
     await page.click('.frame:nth-child(11)')
     await snap('attack')
@@ -58,6 +87,6 @@ const root=path.resolve(__dirname,'../mech-atlas')
       if(width===390)await snap('mobile')
     }
     assert.deepEqual(errors,[])
-    console.log('Offline preview verified • 456 canvas frames, controls, downloads and responsive layouts')
+    console.log('Offline preview verified • 480 canvas frames, boarding transition, controls, downloads and responsive layouts')
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

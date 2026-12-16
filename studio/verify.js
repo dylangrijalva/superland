@@ -4,8 +4,9 @@ const {PNG}=require('pngjs'),source=require('./source')
 const root=path.resolve(__dirname,'../mech-atlas')
 const png=file=>PNG.sync.read(fs.readFileSync(file))
 const input=png(__dirname+'/source.png')
-const sizes={idle:16,walk:16,attack:20,hurt:10,defend:14}
+const baseSizes={idle:16,walk:16,attack:20,hurt:10,defend:14}
 for(const id of ['bolt','dash','petal','moss','ember','frost']){
+  const sizes=id==='moss'?{...baseSizes,board:24}:baseSizes
   const dir=path.join(root,id),meta=JSON.parse(fs.readFileSync(dir+'/animations.json'))
   const atlas=png(dir+'/spritesheet.png'),orig=png(dir+'/original.png'),native=png(dir+'/original-native.png')
   const {l,t,w,h}=source(id)
@@ -42,10 +43,23 @@ for(const id of ['bolt','dash','petal','moss','ember','frost']){
   }
   const reg=new PNG({width:160,height:128})
   PNG.bitblt(native,reg,0,0,w,h,meta.trimmedOriginal.x,meta.trimmedOriginal.y)
+  assert.equal(atlas.height,Math.ceil(sequence.length/10)*128)
+  assert.equal(atlas.height,meta.rows*128)
+  if(id==='moss'){
+    const board=meta.animations.board
+    assert.equal(board.next,'idle')
+    assert.equal(board.frames[18].event,'seated')
+    assert.ok(!reg.data.equals(sequence[0].data))
+    sequence.unshift(...sequence.splice(-sizes.board))
+  }
   assert.ok(reg.data.equals(sequence[0].data))
   // Decode every GIF frame at the native grid to verify palette indices and sequence order.
   const buf=execFileSync('ffmpeg',['-v','error','-i',dir+'/preview.gif','-vf','scale=160:128:flags=neighbor','-fps_mode','passthrough','-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:9e6})
   assert.equal(buf.length,sequence.length*160*128*4)
   for(const [i,frame]of sequence.entries())for(let j=0;j<160*128;j++)assert.equal(buf.readUInt32BE(4*(i*160*128+j)),frame.data.readUInt32BE(4*j)||0x181c20ff)
+  if(id==='moss'){
+    const board=execFileSync('ffmpeg',['-v','error','-i',dir+'/board.gif','-vf','scale=160:128:flags=neighbor','-fps_mode','passthrough','-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:3e6})
+    assert.ok(board.equals(buf.subarray(0,sizes.board*160*128*4)))
+  }
   console.log(id,'— verified originals,',sequence.length,'PNGs, atlas, metadata, GIF')
 }

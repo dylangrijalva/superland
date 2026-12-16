@@ -1,5 +1,6 @@
 const {PNG}=require('pngjs'),source=require('./source')
 const sizes={idle:16,walk:16,attack:20,hurt:10,defend:14}
+const clipSizes=id=>id==='moss'?{...sizes,board:24}:sizes
 function canvas(id){
 const {src,w,h}=source(id),ox=Math.floor((160-w)/2),oy=109-h,data=Array(160*128).fill(null),overflow=[]
 const p=(x,y,c)=>{x=Math.round(x)+ox;y=Math.round(y)+oy;if(x>=0&&x<160&&y>=0&&y<128)data[x+y*160]=c||null;else if(c)overflow.push([x,y])}
@@ -22,4 +23,4 @@ function png(s=1,bg=null){let out=new PNG({width:160*s,height:128*s});for(let j=
 return {src,w,h,ox,oy,data,overflow,p,get,part,rect,oval,line,poly:(v,c)=>fill(v,(x,y)=>p(x,y,c)),cut,png}
 }
 function render(id,a,i){let g=canvas(id);require('./'+id)(g,a,i);if(g.overflow.length)console.warn('overflow',id,a,i,g.overflow.length,g.overflow[0]);if(a==='hurt'&&i===0)g.data.forEach((c,j)=>{if(c)g.data[j]='#'+[1,3,5].map(k=>Math.round(parseInt(c.slice(k,k+2),16)*.46+137).toString(16).padStart(2,'0')).join('')});return g}
-module.exports={sizes,canvas,render}
+module.exports={sizes,clipSizes,canvas,render}

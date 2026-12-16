@@ -131,10 +131,26 @@ const wing=[
  ['       ','       ',' a    a','wwwwwww',' awbwbw','  wwaa']
 ]
 const swirls=[[0,0,0],[1,-1,1],[2,-2,2],[3,-2,3],[4,-1,4],[5,-1,1],[6,-2,2],[6,-3,3],[5,-4,0],[3,-4,1],[1,-3,2],[-1,-2,3],[-3,-1,4],[-3,0,1],[-2,-1,2],[-1,-1,1]]
+// Boarding starts in the source pose. A leaf unfurls under the courier's
+// boots and launches him over the rim while the chest slides open.
+// chassis y, arm reach, receiver lift, hatch aperture, rider x/y, cap drag
+const embark=[
+ [0,0,0,0,0,0,0],[0,0,0,0,-1,0,0],[1,-1,0,1,-1,1,0],
+ [2,-2,1,3,-2,2,1],[3,-3,1,5,-2,3,1],[3,-4,2,7,-2,4,0],
+ [1,-4,4,10,-2,0,-1],[-1,-4,5,13,-2,-6,-1],[-2,-3,7,16,-3,-14,0],
+ [-2,-2,8,18,-4,-23,1],[-2,-1,8,20,-6,-32,1],[-2,0,7,20,-9,-39,2],
+ [-2,1,6,20,-12,-44,1],[-1,1,5,20,-15,-47,0],[0,1,4,20,-18,-48,-1],
+ [0,0,3,20,-20,-46,-2],[0,-1,3,20,-21,-42,-2],[1,-1,3,20,-21,-36,-2],
+ [3,-2,2,20,-20,-29,-1],[4,-2,1,19,-20,-25,1],[2,-1,1,18,-20,-27,1],
+ [0,0,0,18,-20,-30,0],[-1,0,0,18,-20,-31,0],[0,0,0,18,-20,-30,0]
+]
+tracks.board=embark.map(([y,r,h])=>[0,y,r,y,r,y+Math.sign(r),h,-h,-Math.round(h*.3),0,0])
 module.exports=function(g,a,i){
+ if(a==='board'&&!i){g.part(0,0,g.w-1,g.h-1);return}
+ if(a==='board'&&i===23||a==='attack'&&i===19||a==='hurt'&&i===9||a==='defend'&&i===13){a='idle';i=0}
+ const board=a==='board'
  const [tx,ty,ex,ey,hx,hy,fx,fy,finger,lean,hat]=tracks[a][i]
  const idle=a==='idle',walk=a==='walk',attack=a==='attack',hurt=a==='hurt',guard=a==='defend'
- if(idle&&!i||attack&&i===19||hurt&&i===9||guard&&i===13){g.part(0,0,g.w-1,g.h-1);return}
  const p=(x,y,c)=>g.p(Math.round(x),Math.round(y),c)
  const l=(x,y,u,v,c,w=1)=>g.line(Math.round(x),Math.round(y),Math.round(u),Math.round(v),c,w)
  const f=(pts,c)=>g.poly(pts.map(([x,y])=>[Math.round(x),Math.round(y)]),c)
@@ -154,11 +170,23 @@ module.exports=function(g,a,i){
   l(x,y,u,v,P,w);l(x,y-1,u,v-1,B,Math.max(1,w-2))
   if(w>4)l(x,y-2,u,v-2,G,1)
  }
+ // The rear rack winds in the folded bicycle behind the shoulders.
+ if(board&&i<14){
+  const [dx,dy]=[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[-1,0],[-2,-2],[-4,-6],[-9,-13],[-16,-19],[-24,-25],[-32,-30],[-40,-33]][i]
+  if(i>=2){
+   const u=50+Math.min(1,(i-1)/4)*(18+dx),v=26+Math.min(1,(i-1)/4)*(25+dy)
+   l(41,24,u-2,v-9,B,2);l(u-2,v-9,u,v,G,2)
+   leaf(u-2,v-7,2)
+  }
+  if(i>1){g.oval(66+dx,60+dy,5,5,P);g.oval(66+dx,60+dy,3,3,null)}
+  draw('bike',dx,dy)
+  if(i>=5)stamp(66+dx,48+dy,[' ggll','mgmm','gbgg','bb'])
+ }
  // The roots of the automaton cling to its hydraulic legs.
  let [lx,ly,kx,ky]=walk?step[i]:[0,0,Math.round(tx*.45),Math.round(ty*.46)]
  let [rx,ry,qx,qy]=walk?step[(i+8)%16]:[0,0,Math.round(tx*.52),Math.round(ty*.51)]
  if(walk){
-  // The hidden leg tracks just inside the courier, with a shorter reach.
+  // The rear leg takes a shorter stride.
   rx=Math.round(rx*.72)-3
   qx=Math.round(qx*.7)-2
  }
@@ -188,19 +216,15 @@ module.exports=function(g,a,i){
   piston(26+tx,35+ty,21+kx,50+ky,4)
   piston(22+kx,50+ky,23+lx,61+ly,6)
   l(25+tx,35+ty,20+kx,49+ky,M,2)
-  if(walk){
-   // Rear sole and cuff, hidden behind the picnic case in the source drawing.
-   const x=rx+32,y=ry+57
-   f([[x+2,y],[x+12,y],[x+15,y+5],[x+17,y+6],[x+17,y+8],[x+1,y+8],[x,y+6]],P)
-   f([[x+3,y],[x+11,y+1],[x+13,y+5],[x+2,y+5]],B)
-   stamp(x+3,y+3,['  mmlmm',' mmlgmmg','mmggmbbbb','mmbbb'])
-  }
  }
+ // Reconstruct the rear foot hidden by the seated courier and his luggage.
+ const bootX=rx+32,bootY=ry+57
+ stamp(bootX,bootY,[
+  '   bppbbbgggbp','  bbgmbbggggbp',' bbgmmlmmggggbp',
+  ' pbgmlllgmmgggbb',' pbbmmlgggmmbbbgp',' pbppbmmgggmmmbbbp',
+  ' ppbbbbbmmmbbbbbbp','  pppppbbbbppppppp','  pppppppppppppppp'])
  draw('boot',rx,ry);draw('shin',qx,qy);draw('shaft',hx2,hy2)
- if(walk){
-  const legX=rx+35,legY=ry+56
-  stamp(legX,legY,[' bbpppbbbp',' bgbbbbbbbb','ppmmmgggggb','bmmllmmggggb','bmmmmmmmbbbggbp','bpbbbbbbbbbbbbb',' ppppppppppppppp'])
- }
+ stamp(rx+35,ry+55,[' bbpppbbbp',' bgbbbbbbbb','ppmmmgggggb','bmmllmmggggb','bmmmmmmmbbbggbp','bpbbbbbbbbbbbbb',' ppppppppppppppp'])
  if(!walk)draw('hip',tx,ty);draw('thigh',hx1,hy1)
  if(walk&&ly<0){
   // A strip of hanging ivy is fixed to the rear of the tread, not the airborne toe.
@@ -258,65 +282,117 @@ module.exports=function(g,a,i){
  if(flex){
   stamp(hx,hy+40,['bggggbbbpppgb','bggbbbbbpbggg','bgbgggbpbbggg','pbgggbbpbggmb','pbbgbbpppgbbp',' pbbbbbbbppp','   pppppp'])
  }else draw('claw',hx,hy)
- // The courier and his bike sit on a different motion track from the giant.
- const bh=walk?[0,1,1,0,-1,-2,-1,0][i%8]:guard?Math.round(ty*.38):hurt?Math.round(ty*.25):attack?Math.round(ty*.25):idle&&i>4&&i<10?-1:0
- const caseX=walk?[1,0,-1,-2,-2,-1,0,1,2,2,1,0,-1,-1,0,1][i]:hurt?Math.round(tx*.36):0
- const caseY=walk?bh-4:hurt?[0,-2,-4,-5,-4,-2,0,0,0,0][i]:0
- const pedal=walk?[[-1,0],[-2,0],[-2,0],[-1,-1],[0,-2],[2,-3],[3,-2],[2,-1],[1,0],[0,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0],[-1,0]]:null
- draw('bike')
- if(walk){
-  const [u,v]=[[0,-3],[2,-2],[3,0],[2,2],[0,3],[-2,2],[-3,0],[-2,-2]][i%8]
-  for(const [x,y]of [[78,60],[67,60]]){
-   p(x+u,y+v,B);p(x-u,y-v,B)
-   p(x+v,y-u,G)
+ // Canopy and bucket seat. Side rails telescope as the upper cowl rises.
+ const open=board?embark[i][3]:18
+ const X=tx+36,Y=ty+28
+ const lid=Y-open-2
+ if(open){
+  f([[X-12,Y+2],[X-13,lid+6],[X-9,lid+1],[X+8,lid+1],[X+13,lid+6],[X+13,Y+1]],P)
+  f([[X-10,Y+1],[X-11,lid+6],[X-8,lid+2],[X+8,lid+2],[X+11,lid+6],[X+11,Y+1]],K)
+  if(open>7){
+   l(X-11,lid+7,X-11,Y-1,B,2);l(X+12,lid+7,X+12,Y-1,B,2)
+   l(X+12,lid+6,X+12,lid+9,L)
+   l(X-9,lid+9,X-9,Y-1,P,3)
+   l(X-9,lid+9,X-9,Y-2,B)
   }
-  l(70,60,70+u,60+v,B);l(69+u,60+v,71+u,60+v,L)
-  // Towing strap and two little boot steps.
-  piston(59+lean,55+bh,67,51,3)
-  stamp(64,50,['aaa','wwa','bb'])
-  const [b1,c1]=pedal[i],[b2,c2]=pedal[(i+8)%16]
-  l(55,56+bh,60+b1,62+c1,B,4)
-  l(54,56+bh,53+b2,62+c2,G,4)
-  draw('toe',b1,c1);draw('heel',b2,c2)
-  l(45+caseX,58+caseY,50,54+bh,B,3)
-  stamp(44+caseX,56+caseY,['pbbbp','b   b','b   b'])
- }else { draw('toe');draw('heel') }
- draw('case',caseX,caseY)
- if(walk||bh||lean){
-  f([[48+lean,48+bh],[58+lean,49+bh],[58,58+bh],[57,62],[50,61],[49,56+bh]],P)
-  l(51+lean,51+bh,51,57+bh,G,3)
+  f([[X-13,lid+5],[X-11,lid+1],[X-6,lid-2],[X+6,lid-2],[X+11,lid],[X+14,lid+5],[X+10,lid+3],[X+7,lid+1],[X-7,lid+1]],B)
+  l(X-7,lid-2,X+6,lid-2,G,2)
+  l(X-12,lid+2,X-8,lid-1,G,2)
+  l(X+7,lid-2,X+12,lid+1,G,2)
+  stamp(X-11,lid-2,['  llg',' mll',' mg','lb'])
+  leaf(X-7,lid-6,2,-1)
  }
- draw('vest',Math.round(lean/2),bh)
- if(bh<0||Math.abs(lean)>1){
-  l(51,57+bh,51,60,P,3);l(57,57+bh,57,59,B,2)
+ // A spring leaf curls underneath, straightens on release, then falls away.
+ if(board&&i>=2&&i<=16){
+  const [u,top,bend,width]=[[52,65,0,3],[53,65,0,5],[54,65,0,8],[54,65,0,10],
+   [54,64,2,10],[54,59,4,10],[53,51,6,10],[52,43,8,10],[51,37,8,9],
+   [51,36,7,8],[50,40,6,7],[49,46,5,6],[49,51,4,5],[48,54,3,4],[46,56,1,2]][i-2]
+  const v=Math.min(62,top)
+  l(42,62,46+bend,57,B,3);l(46+bend,57,u,v,B,3);l(46+bend,57,u,v,M)
+  if(i>6&&i<15)leaf(46+bend,51,2)
+  f([[u-width,v],[u-3,v-1],[u+width,v-2],[u+width-3,v+1],[u,v+3],[u-width+2,v+2]],B)
+  l(u-width,v,u+width,v-2,G,2);l(u-2,v-1,u+width,v-2,L)
+  if(i>7&&i<15){
+   const n=i-8
+   leaf(61+n,46-n*3,2);leaf(47-n,49-n*2,1,-1)
+   dot(54+n*2,52-n*3,1)
+  }
  }
- draw('face',lean,bh)
- if(hat>0)l(53+lean,44+bh,61+lean,44+bh,K)
- if(hat<0){
-  l(52+lean,44+bh,60+lean,44+bh,P,2)
-  l(53+lean,43+bh,59+lean,43+bh,B)
+ // Pull the case into the rear leg's pannier as its locking leaves fold up.
+ if(board&&i<11){
+  const [cx,cy]=[[0,0],[0,0],[0,0],[0,0],[0,0],[0,-1],[0,-3],[1,-6],[1,-8],[1,-9],[1,-10]][i]
+  draw('case',cx,cy)
+  if(i>=6){
+   const h=64+cy
+   f([[33,h],[34,h+5-i],[41,h+7-i],[45,h+3-i],[45,h+1],[38,h+2]],B)
+   l(34,h+5-i,41,h+7-i,G,2);l(41,h+7-i,45,h+3-i,L)
+  }
  }
- draw('cap',lean+Math.min(0,Math.round(hat*.5)),bh+hat)
- if(idle&&i>=6&&i<=10){
-  // Push the glasses back up with a gloved hand.
-  const v=[-1,-3,-4,-3,-1][i-6]
-  l(51,55+bh,53,54+bh+v,P,3);l(52,55+bh,53,54+bh+v,G,2)
-  stamp(52,53+bh+v,[' ww','www','aaa'])
+ const airborne=board&&i<18
+ const [ux,uy,cap]=board?embark[i].slice(4):[
+  tx-20+Math.max(-1,Math.min(1,lean)),ty-30+(hurt&&i<=3?-1:guard&&i>=4&&i<=9?1:0),Math.max(-2,Math.min(1,hat))]
+ const faceX=ux+56,faceY=uy+49
+ if(airborne){
+  // Fold the knees during takeoff and point the heels down for landing.
+  const [k1,k2,k3,k4]=i<6?[-4,-uy,5,-uy]:i<9?[-4,0,5,0]:i<12?[-6,-1,6,-4]:i<16?[-6,-4,6,-5]:[-4,-1,4,-1]
+  const sole=Math.min(65,uy+65)
+  if(i<3){draw('toe',ux,0);draw('heel',ux,0)}
+  else for(const [u,v] of [[k1,k2],[k3,k4]]){
+   const toe=faceX+u,h=Math.min(sole,uy+65+v)
+   l(faceX-1,uy+56,toe-1,h-3,P,5);l(faceX,uy+57,toe-1,h-3,G,3)
+   stamp(toe-3,h-3,[' gggb',' bbbb','pbbbbbg','ppppppp'])
+  }
+  if(i>7&&i<18){
+   let reach=[0,1,3,5,6,7,5,3,1,-1][i-8]
+   l(faceX+1,faceY+6,faceX+9,faceY+3-reach,B,3)
+   stamp(faceX+8,faceY+1-reach,[' wa','wwwa','aaw'])
+  }
  }
- if(idle&&i>=2&&i<=4)dot(54+2*(i-2),49+bh,1,W)
- if(hurt&&i>=1&&i<=6||idle&&i===11||walk&&i===7){
-  l(52+lean,49+bh,55+lean,49+bh,P);l(58+lean,49+bh,60+lean,49+bh,P)
+ draw('vest',ux,uy)
+ draw('face',ux,uy)
+ if(cap<0){l(faceX-5,faceY-5,faceX+5,faceY-5,P,3);l(faceX-3,faceY-6,faceX+4,faceY-6,B)}
+ draw('cap',ux+(cap<-1?-1:0),uy+cap)
+ if(hurt&&i<=6||idle&&i===11||walk&&i===7||board&&(i===5||i===19)){
+  l(faceX-4,faceY,faceX-1,faceY,P);l(faceX+2,faceY,faceX+4,faceY,P)
  }
- if(guard&&i>=3&&i<=10){
-  l(50,55+bh,54+lean,48+bh,P,5);l(50,55+bh,54+lean,48+bh,G,3)
-  stamp(52+lean,47+bh,[' www','wwwwa','aaww',' bb'])
+ if(idle&&i>=2&&i<=4)dot(faceX-2+2*(i-2),faceY,1,W)
+ if(airborne&&i>=4){
+  const swing=[0,2,3,4,5,7,8,9,8,7,6,5,4,2][i-4]
+  l(faceX-5,faceY+5,faceX-8,faceY+7-swing,B,4)
+  l(faceX-5,faceY+5,faceX-8,faceY+7-swing,G,2)
+  stamp(faceX-10,faceY+5-swing,[' ww','awww',' aa'])
+ }
+ if(!airborne){
+  // The right glove follows the lever. The left adjusts the spectacles.
+  const swing=attack&&i>=4&&i<=12?Math.round((fx-3)/6):guard?-1:0
+  l(X+7,Y,X+8+swing,Y-5,P,2)
+  l(X+8+swing,Y-5,X+8+swing,Y-3,B)
+  stamp(X+6+swing,Y-6,['  mll',' awwa','baaa'])
+  const reach=idle&&i>=6&&i<=10?[-1,-3,-4,-3,-1][i-6]:guard&&i>=3&&i<=10?-3:0
+  l(faceX-6,faceY+5,faceX-2,faceY+6+reach,B,4)
+  l(faceX-6,faceY+4,faceX-2,faceY+5+reach,G,2)
+  stamp(faceX-4,faceY+4+reach,[' ww','www','aaa'])
+ }
+ if(open){
+  // Reuse the source's green chest as a deep lip in front of the seat.
+  const lip=airborne?Math.min(3,Math.round(open/6)):0
+  const h=Y+lip
+  f([[X-12,h-3],[X-8,h],[X+6,h],[X+12,h-3],[X+11,h+3],[X+6,h+6],[X-9,h+6],[X-12,h+3]],B)
+  f([[X-12,h-4],[X-8,h-1],[X+6,h-1],[X+12,h-4],[X+10,h+2],[X+6,h+4],[X-8,h+4],[X-12,h+1]],G)
+  l(X-7,h-1,X+6,h-1,L);l(X+7,h-2,X+10,h-3,L)
+  stamp(X-11,h-3,['glmg','mllgg',' mmlg','  ml','  m'])
+  if(!airborne)stamp(X+2,h+1,['bbbbb','bllgb'])
+  if(board&&i>=19&&i<=22)dot(X+2+i-19,h+1,1)
  }
  // Two butterflies. The small one has been perching on the robot's fingertip.
  let [bx,by,flap]=swirls[i%16]
  let handX=fx,handY=fy+finger
- let fly=walk?1+Math.min(i%8,8-i%8):idle?0:attack?Math.min(i,19-i):hurt?Math.min(i+2,9-i):Math.min(i,13-i)
+ let fly=board?Math.min(i,23-i):walk?1+Math.min(i%8,8-i%8):idle?0:attack?Math.min(i,19-i):hurt?Math.min(i+2,9-i):Math.min(i,13-i)
  if(hurt)fly*=2
- if(!idle&&!walk){
+ if(board){
+  bx+=Math.round(fly*.6);by-=fly
+  if(i>19){bx=fly;by=-fly;flap=fly%4}
+ }else if(!idle&&!walk){
   bx+=fly;by-=Math.round(fly*1.2)
   if(i>14||hurt&&i>=6||guard&&i>=10){bx=Math.round(fly*.6);by=-fly}
  }
