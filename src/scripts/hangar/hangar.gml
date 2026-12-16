@@ -22,11 +22,12 @@ function badge(_x, _y, _key, _color) {
 function plate(_x, _y, _w, _h, _color, _cut = 5) {
     draw_set_color(_color);
     draw_rectangle(_x, _y + _cut, _x + _w - 1, _y + _h - _cut - 1, false);
-    draw_rectangle(_x + _cut, _y, _x + _w - 1, _y + _cut - 1, false);
-    draw_rectangle(_x, _y + _h - _cut, _x + _w - 1, _y + _h - 1, false);
+    // One logical row per step. A GPU line stays one device pixel wide on Retina.
     for (var _j = 0; _j < _cut; _j++) {
-        draw_line(_x + _j, _y + _cut - _j, _x + _j, _y + _cut);
-        draw_line(_x + _w - 1 - _j, _y + _h - _cut - 1, _x + _w - 1 - _j, _y + _h - _cut + _j - 1);
+        var _inset = _cut - _j;
+        var _bottom = _y + _h - 1 - _j;
+        draw_rectangle(_x + _inset, _y + _j, _x + _w - 1, _y + _j, false);
+        draw_rectangle(_x, _bottom, _x + _w - 1 - _inset, _bottom, false);
     }
     draw_set_color(c_white);
 }
@@ -116,7 +117,7 @@ function hangar_menu(_slot, _frame, _hover, _play) {
         draw_sprite_part(_who.rest, 0, 38, _crop, 84, 56, _x + 4, _y + 4);
         if (_selected) {
             draw_set_color(_color);
-            draw_rectangle(_x + 2, _y + 60, _x + 89, _y + 74, false);
+            draw_rectangle(_x + 2, _y + 60, _x + 89, _y + 73, false);
             draw_triangle(_x + 39, _y - 9, _x + 53, _y - 9, _x + 46, _y - 3, false);
         }
         lettering(_x + 8, _y + 65, string(_i + 1), _selected ? _ink : _color);
