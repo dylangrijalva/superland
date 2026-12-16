@@ -4,7 +4,7 @@
 
 **A GameMaker playground for pixel-art mechs**
 
-GameMaker LTS 2026 &nbsp; · &nbsp; GML &nbsp; · &nbsp; 640 × 480
+GameMaker LTS 2026 &nbsp; · &nbsp; GML &nbsp; · &nbsp; 16:9 &nbsp; · &nbsp; 640 × 360 at 2× scale
 
 <a href="mech-atlas/bolt/"><img src="mech-atlas/bolt/preview.gif" width="15%" alt="Bolt"></a>
 <a href="mech-atlas/dash/"><img src="mech-atlas/dash/preview.gif" width="15%" alt="Dash"></a>
