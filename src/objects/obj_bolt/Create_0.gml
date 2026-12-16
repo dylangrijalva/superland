@@ -1,5 +1,3 @@
-ground_y = obj_controller.floor_y;
-y = ground_y;
 facing = 1;
 move_speed = 3;
 jump_speed = 10;
@@ -16,3 +14,8 @@ defending = false;
 sprite_index = spr_bolt_idle;
 image_speed = 0;
 frame_ms = 0;
+
+// Accumulate fractional movement while checking collisions on whole pixels.
+remainder_x = 0;
+remainder_y = 0;
+max_fall_speed = 14;

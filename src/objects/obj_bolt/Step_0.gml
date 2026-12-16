@@ -1,8 +1,9 @@
 var _move = keyboard_check(ord("D")) - keyboard_check(ord("A"));
 if (!attacking && _move != 0) facing = _move;
 
-if (y == ground_y && keyboard_check_pressed(ord("W"))) {
+if (keyboard_check_pressed(ord("W")) && place_meeting(x, y + 1, obj_block)) {
     velocity_y = -jump_speed;
+    remainder_y = 0;
 }
 defending = !attacking && keyboard_check(ord("K"));
 if (!attacking && !defending && keyboard_check_pressed(ord("J"))) {
@@ -10,12 +11,37 @@ if (!attacking && !defending && keyboard_check_pressed(ord("J"))) {
 }
 
 // Keep the punch facing its original direction while allowing a slower strafe.
-x = clamp(x + _move * move_speed * ((attacking || defending) ? 0.5 : 1), 43, room_width - 43);
-velocity_y += fall_accel;
-y = min(y + velocity_y, ground_y);
-if (y == ground_y) velocity_y = 0;
+remainder_x += _move * move_speed * ((attacking || defending) ? 0.5 : 1);
+var _dx = sign(remainder_x);
+repeat (floor(abs(remainder_x))) {
+    var _next_x = x + _dx;
+    if (_next_x < 43 || _next_x > room_width - 43 || place_meeting(_next_x, y, obj_block)) {
+        remainder_x = 0;
+        break;
+    }
+    x = _next_x;
+    remainder_x -= _dx;
+}
 
-var _airborne = y < ground_y;
+// Resolve each pixel separately so even thin platforms stop fast falls.
+velocity_y = min(velocity_y + fall_accel, max_fall_speed);
+remainder_y += velocity_y;
+var _dy = sign(remainder_y);
+repeat (floor(abs(remainder_y))) {
+    if (place_meeting(x, y + _dy, obj_block)) {
+        velocity_y = 0;
+        remainder_y = 0;
+        break;
+    }
+    y += _dy;
+    remainder_y -= _dy;
+}
+
+var _airborne = !place_meeting(x, y + 1, obj_block);
+if (!_airborne && velocity_y >= 0) {
+    velocity_y = 0;
+    remainder_y = 0;
+}
 // Lower the shield on release. A punch or jump can interrupt the recovery.
 var _lowering = !defending && !attacking && !_airborne
     && sprite_index == spr_bolt_defend && image_index >= guard_pose;

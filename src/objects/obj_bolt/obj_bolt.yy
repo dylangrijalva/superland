@@ -35,6 +35,9 @@
     "name":"spr_bolt_idle",
     "path":"sprites/spr_bolt_idle/spr_bolt_idle.yy",
   },
-  "spriteMaskId":null,
+  "spriteMaskId":{
+    "name":"spr_bolt_mask",
+    "path":"sprites/spr_bolt_mask/spr_bolt_mask.yy",
+  },
   "visible":true,
 }
