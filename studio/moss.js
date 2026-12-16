@@ -147,11 +147,30 @@ const embark=[
  [0,0,0,18,-20,-30,0],[-1,0,0,18,-20,-31,0],[0,0,0,18,-20,-30,0]
 ]
 tracks.board=embark.map(([y,r,h])=>[0,y,r,y,r,y+Math.sign(r),h,-h,-Math.round(h*.3),0,0])
+// At the rebound pose the claw has rooted. Hold its three contact points
+// still while the cab breathes and the elbow and leading knuckles take up play.
+const rooted=[
+ // cab lift, elbow lift, wrist lead, wrist lift, finger, gaze, hat, stem bend, hook curl
+ [ 0, 0, 0, 0, 0,1, 0, 0, 0],[ 0, 0, 0, 0, 0,1, 0, 0,-1],
+ [-1, 0, 0, 0,-1,1, 0, 1,-1],[-1,-1, 1,-1,-1,1,-1, 1,-2],
+ [-2,-1, 1,-1,-1,1,-1, 2,-2],[-2,-1, 1,-2, 0,0,-1, 2,-1],
+ [-2,-1, 1,-2, 0,0, 0, 2, 0],[-1,-1, 1,-1, 0,0, 0, 1, 0],
+ [-1,-1, 0,-1, 1,0, 0, 1, 1],[ 0, 0, 0,-1, 1,0, 0, 0, 1],
+ [ 0, 0, 0, 0, 1,0, 0, 0, 2],[ 1, 0,-1, 0, 1,1, 1,-1, 2],
+ [ 1, 1,-1, 1, 1,1, 1,-1, 1],[ 1, 1,-1, 1, 0,1, 0,-1, 1],
+ [ 0, 1,-1, 1, 0,1, 0,-1, 0],[ 0, 0, 0, 0, 0,1, 0, 0, 0]
+]
 module.exports=function(g,a,i){
+ const hold=a==='defend_idle',t=i
+ if(hold){a='defend';i=10}
  if(a==='board'&&!i){g.part(0,0,g.w-1,g.h-1);return}
  if(a==='board'&&i===23||a==='attack'&&i===19||a==='hurt'&&i===9||a==='defend'&&i===15){a='idle';i=0}
  const board=a==='board'
- const [tx,ty,ex,ey,hx,hy,fx,fy,finger,lean,hat]=tracks[a][i]
+ let [tx,ty,ex,ey,hx,hy,fx,fy,finger,lean,hat]=tracks[a][i]
+ if(hold){
+  const [lift,elbow,lead,wrist,tip,look,lag]=rooted[t]
+  ty+=lift;ey+=elbow;fx+=lead;fy+=wrist;finger+=tip;lean=look;hat=lag
+ }
  const idle=a==='idle',walk=a==='walk',attack=a==='attack',hurt=a==='hurt',guard=a==='defend'
  const p=(x,y,c)=>g.p(Math.round(x),Math.round(y),c)
  const l=(x,y,u,v,c,w=1)=>g.line(Math.round(x),Math.round(y),Math.round(u),Math.round(v),c,w)
@@ -360,7 +379,7 @@ module.exports=function(g,a,i){
  draw('face',ux,uy)
  if(cap<0){l(faceX-5,faceY-5,faceX+5,faceY-5,P,3);l(faceX-3,faceY-6,faceX+4,faceY-6,B)}
  draw('cap',ux+(cap<-1?-1:0),uy+cap)
- if(hurt&&i<=6||guard&&(i===7||i===8)||idle&&i===11||walk&&i===7||board&&(i===5||i===19)){
+ if(hurt&&i<=6||guard&&(i===7||i===8)||hold&&t===6||idle&&i===11||walk&&i===7||board&&(i===5||i===19)){
   l(faceX-4,faceY,faceX-1,faceY,P);l(faceX+2,faceY,faceX+4,faceY,P)
  }
  if(idle&&i>=2&&i<=4)dot(faceX-2+2*(i-2),faceY,1,W)
@@ -376,7 +395,7 @@ module.exports=function(g,a,i){
   l(X+7,Y,X+8+swing,Y-5,P,2)
   l(X+8+swing,Y-5,X+8+swing,Y-3,B)
   stamp(X+6+swing,Y-6,['  mll',' awwa','baaa'])
-  const reach=idle&&i>=6&&i<=10?[-1,-3,-4,-3,-1][i-6]:guard?[0,-1,-2,-1,0,0,-1,-3,-4,-3,-2,-1,0,0,0,0][i]:0
+  const reach=hold?[-2,-2,-2,-1,-1,-1,-1,-1,-1,-1,-2,-3,-4,-4,-3,-2][t]:idle&&i>=6&&i<=10?[-1,-3,-4,-3,-1][i-6]:guard?[0,-1,-2,-1,0,0,-1,-3,-4,-3,-2,-1,0,0,0,0][i]:0
   l(faceX-6,faceY+5,faceX-2,faceY+6+reach,B,4)
   l(faceX-6,faceY+4,faceX-2,faceY+5+reach,G,2)
   stamp(faceX-4,faceY+4+reach,[' ww','www','aaa'])
@@ -412,6 +431,11 @@ module.exports=function(g,a,i){
   bx-=[0,0,1,2,3,4,5,5,5,4,3,2,1,0,0,0][i]
   by-=[0,0,1,2,2,3,3,4,4,3,2,1,0,0,0,0][i]
  }
+ if(hold){
+  // One butterfly hovers over the pilot while its partner dips to the flower.
+  const [u,v,k]=swirls[(t+2)%16]
+  bx+=u-2;by+=v+2;flap=k
+ }
  if(!flap)draw('flutter',bx,by)
  else stamp(57+bx,by,wing[flap])
  if(fly>0){
@@ -422,8 +446,13 @@ module.exports=function(g,a,i){
   handX=[0,-1,-4,-7,-10,-14,-18,-19,-17,-14,-12,-10,-7,-4,-2,0][i]
   handY=[-1,-6,-10,-15,-18,-21,-22,-22,-21,-20,-18,-15,-12,-8,-4,0][i]
  }
- if([1,2,5,6,9,10,13,14,17,18].includes(i)){
-  stamp(66+handX,7+handY,i%2?['  aw','  wbw','  wwa','  waa','   a']:['  ww',' abwbw','  aaww','  wwwa','   wa'])
+ if(hold){
+  handX+=[0,2,4,6,8,10,11,12,12,11,10,8,6,4,2,1][t]
+  handY+=[0,-3,-7,-10,-13,-15,-16,-16,-15,-14,-13,-11,-8,-5,-3,-1][t]
+ }
+ const beat=hold?(i+t)%16:i
+ if([1,2,5,6,9,10,13,14,17,18].includes(beat)){
+  stamp(66+handX,7+handY,beat%2?['  aw','  wbw','  wwa','  waa','   a']:['  ww',' abwbw','  aaww','  wwwa','   wa'])
  }else draw('wisp',handX,handY)
  // Snap-vine. A chilled bud swells, then opens into a pinwheel flower on impact.
  if(attack){
@@ -550,13 +579,14 @@ module.exports=function(g,a,i){
     path([[u-13,65],[u-8,63],[u-4,64],[u,62],[u+6,65]],B,2)
     leaf(u-3,60,2);p(u-6,61,L)
    }
-   dust(-9,i-4);dust(9,i-7)
+   if(!hold){dust(-9,i-4);dust(9,i-7)}
   }
-  const [height,flex,curl,fan]=[
+  let [height,flex,curl,fan]=[
    [0,0,0,0],[0,0,0,0],[0,0,0,0],[3,0,0,0],
    [17,0,0,3],[48,1,5,8],[76,1,18,13],[73,-5,24,11],
    [66,-11,32,8],[71,-6,29,11],[77,-2,22,13],[71,1,19,12],
    [50,2,12,9],[24,0,6,6],[6,0,0,1],[0,0,0,0]][i]
+  if(hold){flex+=rooted[t][7];curl+=rooted[t][8]}
   if(height){
    const level=t=>65-Math.round(height*t/100)
    const x=t=>Math.round(74+Math.min(1,t/50)*flex+Math.min(1,height/52)*Math.min(t/44,1)*(13-Math.max(0,t-64)*.18))
@@ -596,14 +626,21 @@ module.exports=function(g,a,i){
     blade(x(50)-3,level(50),fan+5,fan*1.2,Math.min(9,fan),-1,false)
    }
    if(height>=45){
-    blade(x(67),level(67),fan+2,fan+3,Math.min(10,fan),1,false)
-    blade(x(76),level(76),fan+3,fan,Math.min(8,fan),-1,true)
-    blade(x(80)-1,level(80),fan*.52,fan*1.5,Math.min(7,fan),1,true)
+    const breeze=hold?rooted[(t+14)%16][7]:0
+    blade(x(67),level(67),fan+2,fan+3-breeze,Math.min(10,fan),1,false)
+    blade(x(76),level(76),fan+3,fan+breeze,Math.min(8,fan),-1,true)
+    blade(x(80)-1,level(80),fan*.52+breeze,fan*1.5,Math.min(7,fan),1,true)
     const [u,v]=tip.map(Math.round)
     const hook=[[u+2,v],[u-4,v+2],[u-6,v+6],[u-4,v+10],[u+1,v+10],[u+2,v+7]]
     for(const [w,c] of [[6,B],[4,G],[1,L]])path(hook,c,w)
     leaf(u-4,v-5,3,-1)
     bloom(u+3,v+2,[1,2,3,3,3,3,2,1][i-5])
+    if(hold&&t>=4&&t<=10){
+     // The upper bloom sheds a pair of pollen motes in the updraft.
+     const n=t-4
+     p(u+6+n,v-4-n,n<4?W:L)
+     if(n>1&&n<6)p(u+8,v+1-n,L)
+    }
    }
    if(height>=30){
     bloom(x(30)-6,level(30),[1,2,2,2,3,3,2,1][i-5])
@@ -633,7 +670,7 @@ module.exports=function(g,a,i){
     dot(x+2,y,3)
    }
   }
-  if(i>=7&&i<=13){
+  if(!hold&&i>=7&&i<=13){
    const n=i-7
    for(const [u,v,dx,dy,type]of [[98,22,3,-7,1],[102,36,2,1,2],[87,33,4,-4,0],[74,5,-6,-6,2],[60,14,-4,-4,0],[77,27,-3,0,1]]){
     const a=u+n*dx,b=Math.round(v+n*dy+.61*n*n)

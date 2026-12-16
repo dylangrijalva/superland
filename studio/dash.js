@@ -29,6 +29,14 @@ const poses={
     [-9,4,-2,-2,-1,-1,3,0],[-7,5,-2,-2,-1,-2,2,0],[-4,2,0,-1,0,0,1,2],[-1,-1,1,1,1,1,0,1],
     [1,0,0,1,0,1,15,0],[0,0,0,0,0,0,0,0]
   ],
+  // Shoulder and counterweight move against the spring while both shoes stay set.
+  // Match the spread of the deployed assembly after the ricochet, at defend 11.
+  defend_idle:[
+    [-2,2,1,0,0,3,6,8],[-2,2,1,0,0,3,7,7],[-2,2,0,0,0,3,8,6],[-2,1,0,1,0,3,9,6],
+    [-2,1,0,1,0,3,10,5],[-2,1,0,1,1,3,11,5],[-2,0,1,1,1,3,12,6],[-2,0,1,1,1,3,13,7],
+    [-2,0,1,0,1,3,14,8],[-2,1,1,0,0,3,15,8],[-2,1,1,0,0,3,0,7],[-2,1,1,0,0,3,1,6],
+    [-2,2,0,-1,0,3,2,5],[-2,2,0,-1,0,3,3,5],[-2,2,0,0,0,3,4,6],[-2,2,1,0,0,3,5,7]
+  ],
   // Heel plant, charge, fan lock, parry, recoil, counter-thrust and vent.
   defend:[
     [-1,0,0,0,0,0,1,0], [-3,2,-1,-1,0,1,3,0], [-6,5,-2,-2,1,2,5,1],
@@ -41,9 +49,12 @@ const poses={
 };
 module.exports=function(g,a,i) {
  const [x,y,jet,bob,nod,fin,tick,thrust]=poses[a][i];
- const idle=a==='idle',run=a==='walk',hit=a==='hurt',dash=a==='attack',guard=a==='defend';
- const blink=(idle&&[9,10].includes(i))||(hit&&i<5)||(dash&&i>=7&&i<=10)||(guard&&i>=7&&i<=9);
- const stop=(idle&&!i)||(!run&&!idle&&i===poses[a].length-1);
+ // Share the locked links from defend 11. Secondary motion has a separate clock.
+ const holding=a==='defend_idle', cycle=i;
+ if(holding)i=11;
+ const idle=a==='idle',run=a==='walk',hit=a==='hurt',dash=a==='attack',guard=a==='defend'||holding;
+ const blink=holding?cycle===12:(idle&&[9,10].includes(i))||(hit&&i<5)||(dash&&i>=7&&i<=10)||(guard&&i>=7&&i<=9);
+ const stop=!holding&&((idle&&!i)||(!run&&!idle&&i===poses[a].length-1));
  const dot=(X,Y,c)=>g.p(X,Y,c);
  const stroke=(p,c,w=1)=>{for(let j=1;j<p.length;j++)g.line(...p[j-1],...p[j],c,w)};
  const spark=(u,v,r,C=paper,D=citrine)=>{
@@ -106,7 +117,7 @@ module.exports=function(g,a,i) {
       [9,7,19,42,51,71],[14,13,24,42,48,68],[16,17,28,40,46,66]
     ][i];
     const nearLift=[0,2,2,0,0,0,0,0,0,0,0,0,2,3,1][i];
-    const farLift=[0,0,0,1,2,1,0,0,0,0,0,1,1,0,0][i];
+    const farLift=holding?0:[0,0,0,1,2,1,0,0,0,0,0,1,1,0,0][i];
     blade(true,[u,54+y,v,63-farLift,w,69-farLift]);
     blade(false,[k,48+y,h,62-nearLift,t,69-nearLift]);
     if(i>1&&i<14){
@@ -121,7 +132,7 @@ module.exports=function(g,a,i) {
         g.line(fx-5,67-lift,fx-1,67-lift,i<6||i>10?tan:gold);
       }
     }
-    for(const [frame,shoe] of [[3,8],[6,65],[8,8],[9,59]]){
+    if(!holding)for(const [frame,shoe] of [[3,8],[6,65],[8,8],[9,59]]){
       const d=i-frame;
       if(d>=0&&d<4){
         const X=shoe-5*d,Y=68-d;
@@ -195,7 +206,7 @@ module.exports=function(g,a,i) {
  // The canopy strip above her hair is a fixed rail.
  g.part(33,12,47,15,x,y,(X,Y,C)=>C===shadow||C===rose);
  g.part(0,0,31,22,x,fly,back);
- const slip=guard?[0,-1,-2,-2,-1,0,1,1,2,0,-1,-1,-1,0,0][i]:0;
+ const slip=holding?[-1,-1,-1,-1,0,0,0,0,0,0,0,-1,-1,-1,-1,-1][cycle]:guard?[0,-1,-2,-2,-1,0,1,1,2,0,-1,-1,-1,0,0][i]:0;
  g.part(33,12,49,23,x+slip+(hit&&i<4?1:0),y+nod,(X,Y,C)=>head(X,Y)&&C!==rose&&C!==shadow);
  g.part(22,36,42,55,x+arm,armY,pod);
  if(snout!==0)g.rect(62+x,10+y,66+x,15+y,clay);
@@ -248,7 +259,10 @@ module.exports=function(g,a,i) {
  if(guard){
     // Slipstream. A three-vane starter folds out from the lower pod to catch
     // the drive coupling on the brow. Offsets are relative to the sprung cab.
-    const [hubX,hubY,span,radius,twist,phase,lever]=[
+    // Keep the spindle level on the flexing arm. Two blade passes in 16 ticks
+    // put the next vane back at the starting point when the loop repeats.
+    const [hubX,hubY,span,radius,twist,phase,lever]=holding?
+      [82,25-y,35,15,3,(21+cycle)%24,cycle>=6&&cycle<=10?6:7]:[
       [41,51,0,0,0,0,0],[43,49,0,0,0,0,1],[48,46,0,0,0,0,3],
       [55,41,6,3,0,0,4],[67,34,16,7,2,1,6],[76,29,27,11,3,3,7],
       [80,26,32,14,5,6,7],[80,23,35,15,6,9,7],[79,21,35,16,7,12,5],
@@ -369,13 +383,25 @@ module.exports=function(g,a,i) {
     }
     if(active){
       // Thin ribbons of exhaust spiral over the cowl and clear the cockpit.
-      const sweep=[0,1,3,6,8,6,3][i-5];
+      const sweep=holding?[3,4,5,5,4,3,2,2,2,3,4,4,3,2,2,2][cycle]:[0,1,3,6,8,6,3][i-5];
       const [a1,b1]=at(1,1.08),[a2,b2]=at(12,1.05);
       stroke([[a1,b1],[a1-8,b1-1],[a1-18-sweep,b1+1],[a1-24-sweep,b1+4]],aqua);
       stroke([[a1-7,b1-3],[a1-15-sweep,b1-2]],citrine);
       stroke([[a2,b2],[a2-11,b2+1],[a2-19-sweep,b2-2]],jade);
-      spark(...at(phase+3,1.06),i===7?3:1,paper,citrine);
-      spark(...at(phase+14,1.04),1,paper,aqua);
+      if(holding){
+        // Condensation catches the light as each blade clears the top of the rim.
+        for(const j of [phase+3,phase+11,phase+19]){
+          if(j%24<=4||j%24>=21){
+            arc(j-1,2,1.04,1<=j%24&&j%24<=3?paper:citrine);
+            dot(...at(j,1.09),paper);
+          }
+        }
+        const wake=cycle%8;
+        if(wake<6)g.line(a1-20-wake*3,b1+5,a1-17-wake*3,b1+4,wake<3?aqua:jade);
+      }else{
+        spark(...at(phase+3,1.06),i===7?3:1,paper,citrine);
+        spark(...at(phase+14,1.04),1,paper,aqua);
+      }
     }
     if(i===6){
       g.poly([[102,cy],[108,cy-2],[114,cy-1],[111,cy],[114,cy+2],[108,cy+2]],gold);g.line(105,cy,113,cy,paper);
@@ -387,7 +413,7 @@ module.exports=function(g,a,i) {
       g.poly(burst,i===7?gold:citrine);
       g.poly([[U-3,V-11],[U+1,V-3],[U+7,V-10],[U+3,V-2],[U+11,V-3],[U+4,V],[U+8,V+3],[U+1,V+2],[U+3,V+8],[U-2,V+2],[U-7,V],[U-2,V-1]],paper);
     }
-    if(i>=8&&i<=12){
+    if(!holding&&i>=8&&i<=12){
       const q=i-8;
       // Reflected charge tears up and outward. A second spray ricochets
       // from the lower rim a beat later, then breaks into single pixels.

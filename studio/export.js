@@ -17,6 +17,11 @@ const guards={
  ember:['Boiler Lock',   [60,70,90,60,50,60,90,80,90,100,110,90,70,80,90,210]],
  frost:['Rimebreak',     [60,70,80,70,80,50,70,80,90,100,110,60,70,90,90,230]]
 }
+// Zero-based deployment frame to settle on and idle cadence in milliseconds.
+const holds={
+ bolt:[11,100], dash:[11,80], petal:[10,90],
+ moss:[10,120], ember:[11,110], frost:[10,100]
+}
 const times={
 board:[350,130,100,90,90,130,80,70,70,70,70,70,80,90,110,90,70,70,60,100,90,100,120,170],
 idle:[170,110,100,110,120,120,140,150,100,90,110,120,120,110,120,150],
@@ -35,8 +40,11 @@ const sheet=new PNG({width:1600,height:128*rows}),meta={id,name,move,texture:'sp
 const rest=render(id,"idle",0).data.join(";")
 let index=0,frames=[],pal=new Map([['#181c20',0]])
 for(let [a,n]of Object.entries(sizes)){
-let loop=a==='idle'||a==='walk',seq={loop,next:loop?a:'idle',duration:0,frames:[]}
-if(a==='defend')seq.name=guards[id][0]
+let loop=a==='idle'||a==='walk'||a==='defend_idle',seq={loop,next:loop?a:'idle',duration:0,frames:[]}
+if(a==='defend'){
+ seq.name=guards[id][0]
+ seq.hold={afterFrame:holds[id][0],clip:'defend_idle',releaseFrame:holds[id][0]+1}
+}
 meta.animations[a]=seq
 let seen=new Set
 for(let i=0;i<n;i++){
@@ -46,7 +54,7 @@ let hash=cel.data.join(';')
 if(!i&&a===(id==='moss'?'board':'idle')&&hash!==g.data.join(';'))throw Error(id+' source mismatch')
 if(!loop&&i===n-1&&hash!==rest)throw Error(id+' '+a+' idle mismatch')
 if(seen.has(hash))throw Error(id+' '+a+' repeated frame '+i);seen.add(hash)
-let duration=a==='defend'?guards[id][1][i]:times[a][i]
+let duration=a==='defend_idle'?holds[id][1]:a==='defend'?guards[id][1][i]:times[a][i]
 if(a==='attack'&&i===peak)duration=100
 if(a==='walk')duration=[70,50,60,90,80,60][Object.keys(roster).indexOf(id)]
 if(a==='idle'&&id==='moss')duration+=20
@@ -79,12 +87,15 @@ for(let r=0;r<3;r++)px.fill(pal.get(c),d+r*480,d+r*480+3)}
 gif.writeFrame(px,480,384,{palette:i?undefined:palette,delay:duration,repeat:0})}
 save(folder,file,gif.bytes())
 }
-makeGif('defend.gif',frames.slice(meta.animations.defend.frames[0].index,meta.animations.defend.frames.at(-1).index+1))
-if(sizes.board){
- const board=frames.slice(-sizes.board)
- makeGif('board.gif',[...board.slice(0,-1),{...board.at(-1),duration:980}])
- makeGif('preview.gif',board.concat(frames.slice(0,-sizes.board)))
-}else makeGif('preview.gif',frames)
+const clip=a=>meta.animations[a].frames.map(f=>frames[f.index])
+const defense=clip('defend'),hold=clip('defend_idle')
+makeGif('defend.gif',defense)
+makeGif('defend_idle.gif',hold)
+const board=sizes.board?clip('board'):[]
+if(board.length)makeGif('board.gif',[...board.slice(0,-1),{...board.at(-1),duration:980}])
+const split=meta.animations.defend.hold.releaseFrame
+makeGif('preview.gif',[...board,...clip('idle'),...clip('walk'),...clip('attack'),...clip('hurt'),
+ ...defense.slice(0,split),...hold,...defense.slice(split)])
 console.log(id,frames.length,pal.size,sheetFile.length)
 return {name,id,move,color,sheet:sheetFile.toString('base64'),meta}
 }
@@ -99,9 +110,9 @@ save(out+'/licenses',name+'.txt',fs.readFileSync(root+'/LICENSE'))
 save(out,'index.html',html)
 }
 // Align by pose for the comparison reel. Each individual GIF uses its own timing.
-function compareGuards(){
+function compareGuards(action,file){
  const ids=Object.keys(roster)
- const poses=guards.bolt[1].map((_,i)=>ids.map(id=>render(id,'defend',i)))
+ const poses=guards.bolt[1].map((_,i)=>ids.map(id=>render(id,action,i)))
  const pal=new Map([['#181c20',0]])
  for(const row of poses)for(const g of row)for(const c of g.data)if(c&&!pal.has(c))pal.set(c,pal.size)
  if(pal.size>256)throw Error('Comparison palette overflow')
@@ -120,9 +131,9 @@ function compareGuards(){
     pixels[offset]=pixels[offset+1]=pixels[offset+width]=pixels[offset+width+1]=pal.get(c)
    })
   })
-  gif.writeFrame(pixels,width,height,{palette:i?undefined:palette,delay:guards.bolt[1][i],repeat:0})
+  gif.writeFrame(pixels,width,height,{palette:i?undefined:palette,delay:action==='defend_idle'?holds.bolt[1]:guards.bolt[1][i],repeat:0})
  }
- save(out,'defenses.gif',gif.bytes())
+ save(out,file,gif.bytes())
 }
-if(process.argv[2]!=='gallery'){Object.keys(roster).forEach(build);compareGuards()}
+if(process.argv[2]!=='gallery'){Object.keys(roster).forEach(build);compareGuards('defend','defenses.gif');compareGuards('defend_idle','guard-idle.gif')}
 if(fs.existsSync(__dirname+'/gallery.html'))gallery()

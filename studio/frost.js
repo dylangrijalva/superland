@@ -25,6 +25,8 @@ defend:{
 // Skating heel-toe stride, plates carried on the knees.
 const step=[[16,0,8,0],[13,0,8,2],[9,0,7,3],[5,0,5,2],[1,0,3,0],[-3,0,1,-1],[-7,0,-1,-2],[-11,0,-3,-2],[-15,0,-6,-1],[-17,-2,-6,-1],[-16,-5,-4,-2],[-13,-8,0,-5],[-7,-10,5,-8],[1,-9,10,-9],[9,-6,12,-8],[15,-3,11,-4]]
 module.exports=function(g,a,i){
+const hold=a==='defend_idle'?i:-1
+if(hold>=0){a='defend';i=10}
 const {p,line,poly,part,cut,oval,rect}=g,idle=a==='idle',walk=a==='walk',atk=a==='attack',guard=a==='defend',hurt=a==='hurt'
 if(idle&&i===15||!walk&&!hurt&&!i||i===({attack:19,defend:15,hurt:9})[a]){part(0,0,72,63);
 if(atk&&!i){line(13,42,15,44,rasp);p(15,44,ice)}
@@ -32,6 +34,14 @@ if(guard&&!i){p(6,2,white);p(64,1,white);line(38,0,42,0,snow)}
 if(idle&&i===15){p(12,43,wine);p(13,44,dark);p(14,45,null);p(38,0,snow);p(39,0,snow)}
 return}
 let [x,y,lx,ly,rx,ry,tx,ty,spread,lean]=walk?pose(i,{0:[-1,0,-12,-6,5,-9,-6,-2,2,1],2:[0,3,-11,-3,6,-7,-8,-4,1,1],4:[1,0,-1,-1,2,-3,-10,-5,2,1],6:[2,-2,11,-5,-5,-3,-8,-4,3,0],8:[1,-1,20,-10,-10,-5,-6,-2,2,0],10:[0,3,18,-8,-11,-4,-5,-3,1,0],12:[-1,0,8,-3,-6,-1,-8,-6,2,0],14:[-2,-2,-5,-4,1,-5,-9,-5,3,1],16:[-1,0,-12,-6,5,-9,-6,-2,2,1]}):pose(i,anim[a])
+// The shoulder vanes flex against a planted stance and rigid wall.
+if(hold>=0){
+ y+=[0,0,-1,-1,-2,-2,-2,-2,-1,-1,0,0,1,1,1,0][hold]
+ ty+=[0,-1,-1,-2,-3,-3,-3,-2,-1,0,1,1,2,2,1,0][hold]
+ spread+=[0,0,0,1,1,2,2,2,1,1,1,0,0,0,-1,0][hold]
+ ly+=[0,0,0,0,-1,-1,-1,-1,-1,-1,0,0,0,1,1,0][hold]
+ if(hold>4&&hold<10)lean=1
+}
 const slash=atk&&i>=5&&i<=15,fold=guard&&i>=2&&i<=13
 let py=walk?y:Math.round(y*.66),px=Math.round(x*.72)
 function leg(front){
@@ -124,7 +134,7 @@ cut([[47,4],[56,2],[72,0],[72,7],[63,9],[59,14],[53,12],[47,8]],X,Y)
 }
 if(spread>=4){let k=d<0?8:63;line(X+k,Y+6,X+k+d*5,Y+3,ice,2);line(X+k,Y+5,X+k+d*6,Y+2,white)}
 }}
-if(guard)rime(g,i,x,y,lx,ly,true)
+if(guard)rime(g,i,x,y,lx,ly,true,hold)
 arm(true);coat();leg(false)
 line(42+x,23+y,42+px,36+py,dark,14)
 part(31,28,54,43,px,py,(u,v)=>v<33?u>=34:u>=32)
@@ -132,7 +142,7 @@ leg(true)
 wings()
 cut([[27,5],[31,0],[46,0],[49,4],[47,9],[57,15],[53,22],[52,27],[45,29],[35,28],[26,23],[23,16],[18,16],[18,13],[26,10]],x,y)
 if(lean){rect(37+x,6+y,44+x,15+y,night);part(37,5,44,15,x+lean,y)}
-if(guard&&i>=7&&i<=9||(idle&&[10,11].includes(i))||hurt&&i<5){for(let q of [39,43]){p(q+x+lean,10+y,rasp);p(q+x+lean,11+y,wine)}}
+if(hold===3||hold===4||guard&&i>=7&&i<=9||(idle&&[10,11].includes(i))||hurt&&i<5){for(let q of [39,43]){p(q+x+lean,10+y,rasp);p(q+x+lean,11+y,wine)}}
 if(idle&&i>=3&&i<=9){let j=[0,1,2,3,3,2,1][i-3];line(46+x,21+y,48+x,20+y-j,rasp,2);p(x+48,y+19-j,coral)}
 arm(false)
 if(idle){
@@ -159,11 +169,11 @@ line(...path(q),...path(q+1),band?aqua:white,w)
 let [u,v]=pts[hi];if(i<=13)star(g,u,v,4,ice,white)
 if(i>10&&i<15){star(g,90+i,25+(i-11)*6,2,ice,white);star(g,76+i,41+(i-11)*5,1,aqua,white)}
 }}
-if(guard)rime(g,i,x,y,lx,ly,false)
+if(guard)rime(g,i,x,y,lx,ly,false,hold)
 }
 // Rimebreak. Thin, angled blue facets behind the hands. The front spires
 // take the hit, craze at the stress point and break away on the push.
-function rime(g,i,x,y,lx,ly,back){
+function rime(g,i,x,y,lx,ly,back,hold){
  const {line,p,poly}=g
  const indigo='#364677',cold='#4c77c8',sea='#2baacb',frost='#70e4fa',gleam='#dbffff'
  const round=Math.round
@@ -203,7 +213,7 @@ function rime(g,i,x,y,lx,ly,back){
   }
  }
  if(back){
-  if(i>=3&&i<=13){
+  if(hold<0&&i>=3&&i<=13){
    // A powder trail drawn out from the back skate.
    const age=i-3
    const heel=33-[0,0,5,11,16,18,18,20,24,24,22,19,15,9,3,0][i]
@@ -223,7 +233,7 @@ function rime(g,i,x,y,lx,ly,back){
   if(i>=3&&i<=12){
    // A fan of three layered vanes extends from the shoulder.
    let mountX=x+19,mountY=y+8
-   const spread=[3,9,16,20,23,25,26,23,19,10][i-3]
+   const spread=[3,9,16,20,23,25,26,23,19,10][i-3]+(hold<0?0:[0,0,1,1,2,2,3,2,2,1,1,0,-1,-1,-1,0][hold])
    for(let k=2;k>=0;k--){
     const u=mountX-spread-3*k,v=mountY+round(spread*(k*.53-1.16))
     poly([[mountX+5,mountY-2],[u,v],[u+4,v+9],[mountX-2,mountY+7]],steel)
@@ -276,6 +286,27 @@ function rime(g,i,x,y,lx,ly,back){
    poly([[bx-17,63],[bx-12,59],[bx-7,60],[bx-4,56],[bx+6,61],[bx+14,58],[bx+17,60],[bx+25,62],[bx+25,63]],sea)
    stroke([[bx-17,63],[bx-12,59],[bx-7,60],[bx-4,56],[bx+6,61],[bx+14,58],[bx+17,60],[bx+25,62]],ice)
    line(bx-18,63,bx+24,63,light)
+  }
+  if(hold>=0){
+   // Narrow refracted highlights move along the ice planes. Snow drifts
+   // across the outer edges without repeating the fracture or impact flash.
+   for(const [px,py,offset] of [[78,-14,0],[90,11,6],[59,6,11],[54,31,4]]){
+    const k=(hold+offset)%16
+    if(k<7){
+     const u=px+2-Math.floor(k/3),v=py+k*2
+     line(u-2,v+2,u+1,v-1,gleam,2)
+     line(u-1,v+3,u+2,v,white)
+    }
+    if(k>=6&&k<=10)flake(px,py,[1,2,3,2,1][k-6],true)
+   }
+   for(const [u,v,phase] of [[92,-9,1],[99,9,8],[66,-20,10],[53,-8,5],[95,35,13]]){
+    const n=(hold+phase)%16
+    const drift=[0,-1,-1,-2,-2,-2,-1,0,1,2,2,2,1,1,0,0][n]
+    const q=u+drift,r=v+2*n
+    if(n>0&&n<15)p(q,r,n<3||n>12?steel:ice)
+    if(n>5&&n<9)flake(q,r,2,n===7)
+   }
+   return
   }
   if(i>=7&&i<=11){
    const u=bx+round(sway*.55)+10,v=25+(i===8?2:0)

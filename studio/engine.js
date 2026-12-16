@@ -1,6 +1,6 @@
 const {PNG}=require('pngjs'),source=require('./source')
 const sizes={idle:16,walk:16,attack:20,hurt:10,defend:16}
-const clipSizes=id=>id==='moss'?{...sizes,board:24}:sizes
+const clipSizes=id=>({...sizes,...(id==='moss'?{board:24}:{}),defend_idle:16})
 function canvas(id){
 const {src,w,h}=source(id),ox=Math.floor((160-w)/2),oy=109-h,data=Array(160*128).fill(null),overflow=[]
 const p=(x,y,c)=>{x=Math.round(x)+ox;y=Math.round(y)+oy;if(x>=0&&x<160&&y>=0&&y<128)data[x+y*160]=c||null;else if(c)overflow.push([x,y])}

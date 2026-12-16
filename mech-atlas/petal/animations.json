@@ -4,11 +4,11 @@
   "move": "Heart burst",
   "texture": "spritesheet.png",
   "width": 1600,
-  "height": 1024,
+  "height": 1280,
   "frameWidth": 160,
   "frameHeight": 128,
   "columns": 10,
-  "rows": 8,
+  "rows": 10,
   "pivot": {
     "x": 80,
     "y": 109
@@ -1081,7 +1081,227 @@
           }
         }
       ],
-      "name": "Parasol Waltz"
+      "name": "Parasol Waltz",
+      "hold": {
+        "afterFrame": 10,
+        "clip": "defend_idle",
+        "releaseFrame": 11
+      }
+    },
+    "defend_idle": {
+      "loop": true,
+      "next": "defend_idle",
+      "duration": 1440,
+      "frames": [
+        {
+          "index": 78,
+          "file": "defend_idle/00.png",
+          "x": 1280,
+          "y": 896,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 79,
+          "file": "defend_idle/01.png",
+          "x": 1440,
+          "y": 896,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 80,
+          "file": "defend_idle/02.png",
+          "x": 0,
+          "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 81,
+          "file": "defend_idle/03.png",
+          "x": 160,
+          "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 82,
+          "file": "defend_idle/04.png",
+          "x": 320,
+          "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 83,
+          "file": "defend_idle/05.png",
+          "x": 480,
+          "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 84,
+          "file": "defend_idle/06.png",
+          "x": 640,
+          "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 85,
+          "file": "defend_idle/07.png",
+          "x": 800,
+          "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 86,
+          "file": "defend_idle/08.png",
+          "x": 960,
+          "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 87,
+          "file": "defend_idle/09.png",
+          "x": 1120,
+          "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 88,
+          "file": "defend_idle/10.png",
+          "x": 1280,
+          "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 89,
+          "file": "defend_idle/11.png",
+          "x": 1440,
+          "y": 1024,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 90,
+          "file": "defend_idle/12.png",
+          "x": 0,
+          "y": 1152,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 91,
+          "file": "defend_idle/13.png",
+          "x": 160,
+          "y": 1152,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 92,
+          "file": "defend_idle/14.png",
+          "x": 320,
+          "y": 1152,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        },
+        {
+          "index": 93,
+          "file": "defend_idle/15.png",
+          "x": 480,
+          "y": 1152,
+          "w": 160,
+          "h": 128,
+          "duration": 90,
+          "pivot": {
+            "x": 80,
+            "y": 109
+          }
+        }
+      ]
     }
   }
 }

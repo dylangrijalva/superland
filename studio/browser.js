@@ -12,8 +12,8 @@ const root=path.resolve(__dirname,'../mech-atlas')
     await page.waitForSelector('.frame')
     const snap=async name=>{if(process.env.SNAPSHOTS)await page.screenshot({path:path.join(process.env.SNAPSHOTS,name+'.png'),fullPage:true})}
     await snap('home')
-    for(const [j,[a,n]]of Object.entries({idle:16,walk:16,attack:20,hurt:10,defend:16}).entries()){
-      await page.keyboard.press(String(j+1))
+    for(const [a,n,key] of [['idle',16,1],['walk',16,2],['attack',20,3],['hurt',10,4],['defend',16,5],['defend_idle',16,7]]){
+      await page.keyboard.press(String(key))
       assert.equal(await page.locator('.frame').count(),n)
       for(let i=0;i<n;i++){
         const samples=await page.evaluate(i=>{
@@ -26,6 +26,19 @@ const root=path.resolve(__dirname,'../mech-atlas')
         }
       }
     }
+    const guard=page.getByRole('button',{name:'Guard idle'})
+    assert.equal(await guard.getAttribute('aria-pressed'),'true')
+    await page.keyboard.press('ArrowRight')
+    assert.equal(await page.locator('#position').textContent(),'01 / 16')
+    await page.goto('file://'+root+'/index.html#defend_idle')
+    await page.reload()
+    await page.waitForSelector('.frame')
+    assert.equal(await guard.getAttribute('aria-pressed'),'true')
+    await snap('guard-idle')
+    await page.click('.frame:last-child')
+    await page.click('#play')
+    await page.waitForFunction(()=>document.getElementById('position').textContent==='01 / 16')
+    assert.equal(await guard.getAttribute('aria-pressed'),'true')
     await page.goto('file://'+root+'/index.html#defend')
     await page.reload()
     await page.waitForSelector('.frame')
@@ -85,15 +98,16 @@ const root=path.resolve(__dirname,'../mech-atlas')
     await page.waitForFunction(()=>document.getElementById('position').textContent!=='12 / 20')
     await page.click('#play')
     await page.click('[data-bg=paper]')
-    for(const [width,height] of [[1280,800],[820,1024],[390,844],[360,750]]){
+    for(const [width,height] of [[1280,800],[1024,768],[820,1024],[480,900],[390,844],[360,750]]){
       await page.setViewportSize({width,height})
-      await page.click('#actions button:first-child')
+      await guard.click()
+      assert.equal(await guard.getAttribute('aria-pressed'),'true')
       await page.waitForTimeout(60)
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow at '+width)
       assert.equal(await page.locator('.cell:visible').count(),6)
       if(width===390)await snap('mobile')
     }
     assert.deepEqual(errors,[])
-    console.log('Offline preview verified • 492 canvas frames, boarding transition, controls, downloads and responsive layouts')
+    console.log('Offline preview verified • 588 canvas frames, guard idle loop, boarding transition, controls, downloads and responsive layouts')
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

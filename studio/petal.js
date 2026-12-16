@@ -37,8 +37,28 @@ const stride=[
  [7,0,3,1],[5,0,3,0],[3,0,2,0],[1,0,1,0],[-1,0,0,0],[-3,0,-1,0],[-5,0,-2,0],[-7,0,-3,0],
  [-9,0,-4,0],[-10,2,-5,1],[-9,5,-5,3],[-6,8,-4,5],[-1,10,-1,6],[4,9,2,6],[8,6,4,5],[9,3,5,3]
 ];
+// Sustain the locked canopy. The cabin settles on its springs while the
+// spindle resists that motion. The top carriage and lever follow a beat later.
+const poised=[
+ // cabin, hood, head x/y, grip, suspension, shaft, arc, pitch
+ [ 0, 0,0,1,2, 0, 0, 0, 0],[ 0,-1,0,1,2, 0, 0, 0, 0],
+ [-1, 0,0,1,2, 0, 1, 0, 0],[-1, 0,1,1,2,-1, 1, 0, 0],
+ [-2, 1,1,1,3,-1, 1, 1, 1],[-2, 1,1,1,3,-1, 1, 1, 1],
+ [-2, 0,1,0,3,-1, 1, 1, 1],[-1, 0,1,0,3,-1, 0, 1, 0],
+ [-1, 0,0,0,2,-1, 0, 1, 0],[ 0,-1,0,0,2, 0, 0, 0, 0],
+ [ 0,-1,0,1,2, 0,-1, 0, 0],[ 1,-1,0,1,1, 0,-1,-1,-1],
+ [ 1,-1,0,1,1, 1,-1,-1,-1],[ 1, 0,0,1,1, 1,-1,-1,-1],
+ [ 0, 0,0,1,2, 0, 0, 0, 0],[ 0, 0,0,1,2, 0, 0, 0, 0]
+];
 module.exports=function(g,a,i){
- const [x,y,cap,stroke,hx,hy,lever,sus,lamp]=cues[a][i];
+ const hold=a==='defend_idle',beat=i;
+ if(hold){a='defend';i=10}
+ let [x,y,cap,stroke,hx,hy,lever,sus,lamp]=cues[a][i];
+ if(hold){
+   const [cab,hood,look,nod,grip,spring]=poised[beat]
+   y+=cab;cap=hood;hx=look;hy=nod;lever=grip;sus+=spring
+   lamp=[10,11,12,13,14,15,0,0,1,2,3,4,5,6,7,8][beat]
+ }
  const idle=a==='idle',walk=a==='walk',attack=a==='attack',hurt=a==='hurt',block=a==='defend';
  if((idle&&i===0)||(!idle&&!walk&&i===cues[a].length-1)){g.part(0,0,66,71);return}
  const path=(p,c,w=1)=>{for(let j=1;j<p.length;j++)g.line(...p[j-1],...p[j],c,w)};
@@ -90,7 +110,7 @@ module.exports=function(g,a,i){
  if(walk){puff(22,71,i);puff(38,71,i-6);puff(51,68,i-11)}
  else if(attack){puff(13,71,i-7);puff(33,71,i-7);puff(11,71,i-13);puff(27,71,i-13)}
  else if(hurt)puff(10,71,i-4);
- else if(block){puff(5,71,i-3);puff(52,68,i-5);puff(1,71,i-8)}
+ else if(block&&!hold){puff(5,71,i-3);puff(52,68,i-5);puff(1,71,i-8)}
 
  // Feet and knees are layered on opposite sides of the dark belly casting.
  if(!idle) {
@@ -134,12 +154,12 @@ module.exports=function(g,a,i){
  const px=x+hx,py=y+hy;
  g.part(22,22,36,35,px,py,head);
  // Hair settles a beat after the carriage.
- const trail=idle?[0,0,0,1,1,0,-1,-1,-1,0,1,1,0,-1,-1,0][i]:walk?(hx?-hx:0):hurt&&i<5?2:attack&&jump?1:block?[0,1,2,2,0,-2,-3,2,3,2,0,-2,-1,0,1,0][i]:0;
+ const trail=hold?[0,0,-1,-1,-1,-1,0,0,1,1,1,1,0,-1,0,0][beat]:idle?[0,0,0,1,1,0,-1,-1,-1,0,1,1,0,-1,-1,0][i]:walk?(hx?-hx:0):hurt&&i<5?2:attack&&jump?1:block?[0,1,2,2,0,-2,-3,2,3,2,0,-2,-1,0,1,0][i]:0;
  if(trail!==0){
    g.line(px+24,py+33,px+23+trail,py+36,brass,2);
    g.line(px+23,py+33,px+22+trail,py+35,sun)
  }
- const eyes=idle&&(i===5||i===6)||hurt&&i<6||attack&&i>=8&&i<=11||block&&(i===7||i===8);
+ const eyes=hold&&beat===11||idle&&(i===5||i===6)||hurt&&i<6||attack&&i>=8&&i<=11||block&&(i===7||i===8);
  if(eyes){
    for(let u of [29,33]){g.rect(px+u,py+30,px+u,py+31,peach);g.line(px+u-1,py+31,px+u,py+31,deep)}
    if(attack||idle){g.line(px+31,py+33,px+32,py+33,ruby);g.p(px+30,py+32,berry);g.p(px+33,py+32,berry)}
@@ -238,12 +258,13 @@ module.exports=function(g,a,i){
    }
    // Parasol Waltz. The spindle vaults out of the skirt, first as a
    // folded bud and then as six independently hinged silk panels.
-   const [distance,spin,tilt,depth,collar]=[
+   let [distance,spin,tilt,depth,collar]=[
     [1,0,2,0,0],[4,0,3,1,0],[12,1,4,3,1],[22,4,5,7,2],
     [33,14,4,15,4],[38,29,1,22,6],[40,38,-1,28,7],[36,42,-3,26,6],
     [32,35,-4,23,5],[35,38,-3,26,6],[38,40,0,29,7],
     [37,35,2,26,7],[32,23,3,20,5],[22,9,3,11,3],[9,2,1,4,1]
    ][i]
+   if(hold){distance+=poised[beat][6];spin+=poised[beat][7];tilt+=poised[beat][8]}
    const ax=x+47,ay=y+36,tip=ax+distance,cy=ay+tilt;
    const gold=i===7?cream:sun,light=i===7?cream:peach;
    const rel=(a,b)=>[R(tip+a),R(cy+b)];
@@ -264,6 +285,16 @@ module.exports=function(g,a,i){
       d[1]=h-4
       e[1]=h-2
       for(const pt of [b,c,d,e])pt[0]=R(a[0]+(pt[0]-a[0])*.54)
+     }
+     if(hold){
+      // The silk ripples from the rib to the free end. The lower streamer
+      // is shorter, with a much shallower sweep beside the three feet.
+      const wave=[0,-1,-2,-3,-4,-4,-3,-2,0,1,2,3,4,4,3,2]
+      for(const [j,pt] of [b,c,d,e].entries()){
+       const phase=(beat+16-2*j+(dir===1?6:0))%16
+       pt[1]+=R(wave[phase]*(j+1)/(dir===1?9:4))
+       pt[0]+=R(wave[(phase+4)%16]*(j+1)/7)+(dir===1?j+1:0)
+      }
      }
      for(const pt of [a,b,c,d,e])if(pt[1]>68)pt[1]=68
      const ribbonPts=[a,b,c,d,e]
@@ -329,7 +360,8 @@ module.exports=function(g,a,i){
       g.oval(u,v,2,2,brass);g.oval(u,v-1,1,1,gold);g.p(u,v-2,cream)
       if((j===1||j===5)&&spin>=26){
        const direction=j===1?-1:1
-       const q=u-4+R(tilt*.9),s=v+direction*5
+       const swing=hold?[0,0,1,1,2,2,1,1,0,-1,-1,-2,-2,-1,-1,0][(beat+(j===1?0:3))%16]:0
+       const q=u-4+R(tilt*.9)+swing,s=v+direction*5
        path([[u,v],[q,v],[q,s]],sun)
        g.oval(q,s,1,2,peach);g.p(q,s,cream)
       }
@@ -340,6 +372,11 @@ module.exports=function(g,a,i){
      g.oval(u,v,8,7,berry);g.oval(u,v,7,6,brass);g.oval(u,v-1,7,6,gold)
      g.oval(u,v,6,5,deep);heart(u,v,2,light,i===7?cream:hot)
      g.p(u+3,v-2,cream);g.p(u,v+6,sun)
+     if(hold&&beat>=3&&beat<=8){
+      const glint=beat-3
+      g.line(u-5+glint,v+1,u-2+glint,v-3,flare)
+      if(glint>0&&glint<5)spark(u-5+2*glint,v-3,glint===2?2:1,cream,cream)
+     }
     }
    }else if(i>0){
     g.poly([[ax+4,ay-2],[tip-2,cy-3],[tip,cy],[tip-2,cy+3],[ax+4,ay+2]],berry)
@@ -367,7 +404,7 @@ module.exports=function(g,a,i){
      heart(u+12,v-1,2,cream,peach)
     }
    }
-   if(i>=8&&i<=13){
+   if(!hold&&i>=8&&i<=13){
     const t=i-8
     for(const [u,v,dx,dy,s]of [[89,31,4,-5,2],[91,41,3,2,1],[81,15,3,-6,1],[73,56,5,2,0],[73,23,5,-3,0]]){
      const a=u+dx*t,b=R(v+dy*t+t*t*.32)

@@ -19,6 +19,8 @@ defend:{
 // toe advance / elevation / joint lead / compression
 const stride=[[12,0,7,-1],[10,0,7,2],[7,0,6,3],[4,0,4,2],[1,0,2,0],[-2,0,0,-1],[-5,0,-2,-2],[-8,0,-4,-2],[-11,0,-6,-1],[-12,-1,-6,1],[-11,-4,-3,0],[-8,-6,0,-3],[-3,-7,5,-6],[3,-6,9,-7],[8,-4,10,-6],[12,-2,9,-4]]
 module.exports=function(g,a,i){
+const hold=a==='defend_idle'?i:-1
+if(hold>=0){a='defend';i=11}
 const {p,part,line,rect,poly,oval}=g,walk=a==='walk',atk=a==='attack',hurt=a==='hurt',guard=a==='defend',idle=a==='idle'
 if(idle&&i===15||(i===0&&(idle||guard||atk))||i===({attack:19,hurt:9,defend:15})[a]){part(0,0,69,68);
 if(atk&&!i){rect(16,29,18,30,ice);line(49,2,50,2,cream)}
@@ -27,6 +29,14 @@ if(idle&&i===15){line(49,0,49,3,red);line(48,0,48,3,null);p(58,12,ice);p(59,13,i
 return}
 const swing=[-7,-8,-7,-5,-2,1,4,7,10,11,10,8,5,2,-2,-5]
 let [x,y,lx,ly,rx,ry,lean,sus]=walk?[[-1,0,1,1,1,0,0,-1][i%8],[-1,2,3,2,0,-1,-2,-2][i%8],swing[i],[-4,-3,-1,1,1,0,-2,-4,-6,-6,-5,-4,-2,-1,-2,-3][i],-Math.round(swing[i]*.7),[-5,-5,-4,-2,0,0,0,-1,-3,-4,-3,-1,0,0,-1,-3][i],i>=6&&i<=10?1:0,stride[i%8][3]]:pose(i,moves[a])
+// Feet stay planted. The load cell takes up the pilot's movement before
+// the forearm rises, then lets the guard settle a beat after the chassis.
+if(hold>=0){
+ y+=[0,0,0,-1,-1,-2,-2,-2,-2,-1,-1,0,0,1,1,0][hold]
+ ly+=[0,0,0,0,0,-1,-1,-1,-1,-1,-1,-1,0,0,0,0][hold]
+ ry+=ly+20
+ lean=hold>=5&&hold<=9?1:0
+}
 if(guard)lx+=[0,0,0,0,2,4,5,5,5,5,5,4,2,1,0,0][i]
 const reach=atk&&i>=7&&i<=15, brace=guard&&i>=3&&i<=13,twist=reach?Math.round((lx-10)*.155):brace?Math.round(lx*.115):0
 function leg(far){
@@ -39,6 +49,7 @@ if(guard){
  const widen=[0,2,7,11,13,13,13,13,16,16,16,14,10,6,2,0][i]
  fx=far?Math.round(widen*.6): -widen
  fy=far?[0,0,0,-2,-3,0,0,0,0,0,0,0,-2,-1,0,0][i]:[0,-2,-3,0,0,0,0,0,0,0,0,-1,-3,-3,-1,0][i]
+ if(hold>=0)fy=0
  kx+=Math.round(widen*(far?.46:-.48))
 }
 kx+=sus>1?far?2:-2:0
@@ -119,10 +130,10 @@ poly([[15+x,18+y],[26+x,17+y],[28+x,39+y],[20+x,36+y],[15+x,24+y]],ink);rect(51+
 part(12,5,64,42,x,y,(u,v)=>!(u>=51&&u<=52&&v<=11)&&!(v>=14&&v<=26&&u>=29&&u<=43)&&!(v>=18&&v<=27&&u<=23)&&!(v>=28&&(u<=24||u>=54)))
 rect(29+x,14+y,43+x,26+y,ink)
 rect(29+x,21+y,43+x,25+y,ink)
-const duck=guard?[0,0,1,1,0,0,0,1,2,2,1,0,0,0,0,0][i]:0
+const duck=hold>=0?(hold>10&&hold<14?1:0):guard?[0,0,1,1,0,0,0,1,2,2,1,0,0,0,0,0][i]:0
 part(29,14,43,26,x+lean,y+duck+(hurt&&i<3?-1:idle&&i>=9&&i<=12?1:0))
 let hy=y+duck+(idle&&i>=9&&i<=12?1:0)
-if(guard&&i>=7&&i<=9||idle&&[8,9].includes(i)||hurt&&i<5||atk&&i>=5&&i<=8){
+if(hold===10||hold===11||guard&&i>=7&&i<=9||idle&&[8,9].includes(i)||hurt&&i<5||atk&&i>=5&&i<=8){
 for(let u of [35,40]){rect(u+x+lean,22+hy,u+x+lean+1,24+hy,cream);line(u+x+lean-1,23+hy,u+x+lean+1,23+hy,deep)}
 }
 if(idle&&i>=4&&i<=10){let h=[1,2,3,3,2,1,1][i-4];rect(x+42,y+31-h,x+44,y+31,ink);rect(x+41,y+30-h,x+43,y+31-h,cream);p(x+43,y+29-h,cream)}
@@ -132,7 +143,7 @@ if(brace){
  rect(grip-2,gripY,grip,gripY+1,cream)
  if(i===7||i===8)line(46+x,16+y,50+x,23+y,i===7?white:sky,2)
 }
-let bend=guard?[0,1,2,1,-2,-3,-1,3,6,4,-1,-3,-2,0,1,0][i]:walk?[0,-1,-1,0,1,1,1,0][i%8]:atk?pose(i,{0:[0],5:[1],8:[-4],10:[-3],13:[1],17:[-1],19:[0]})[0]:hurt?[1,3,4,2,-1,-2,-1,0,1,0][i]:idle?i<4?0:i<8?-1:i<12?0:1:0
+let bend=hold>=0?[-2,-2,-1,0,0,1,1,0,0,-1,-1,-1,0,0,-1,-2][hold]:guard?[0,1,2,1,-2,-3,-1,3,6,4,-1,-3,-2,0,1,0][i]:walk?[0,-1,-1,0,1,1,1,0][i%8]:atk?pose(i,{0:[0],5:[1],8:[-4],10:[-3],13:[1],17:[-1],19:[0]})[0]:hurt?[1,3,4,2,-1,-2,-1,0,1,0][i]:idle?i<4?0:i<8?-1:i<12?0:1:0
 line(51+x,11+y,51+x+bend,y,red);line(52+x,11+y,52+x+bend,y,lilac)
 rect(48+x+bend,y,51+x+bend,y+3,red)
 arm(false)
@@ -156,16 +167,16 @@ if(t<=3)star(g,cx+1,Y,7-t,ice,white)
 }}
 vents(g,21,67,i-7,-1,[deep,blue,sky])
 }
-if(guard)thunderlock(g,i,lx,ly)
+if(guard)thunderlock(g,i,lx,ly,hold)
 if(hurt){impact(g,57,26,i,[red,cream,ice]);vents(g,19,67,i-3,-1,[deep,blue,sky])}
 }
 // Thunderlock. Two halves of a telescoping gauntlet meet on the forearm.
 // Far hand carries the upper rail, near hand supports the locking boss.
-function thunderlock(g,i,lx,ly){
+function thunderlock(g,i,lx,ly,hold){
  const {p,poly,line,rect,oval}=g
  const cyan='#8de8fc',violet='#755ab6',navy='#242b50',spark='#ffb085'
  const X=lx+18,Y=ly+52
- const flash=i===7, live=i>=5&&i<=10
+ const flash=i===7, live=hold>=0?hold>=4&&hold<=10:i>=5&&i<=10
  const rim=flash?white:live?cyan:sky
  const peak=flash?ice:sky
  const draw=(points,c)=>poly(points.map(([u,v])=>[X+u,Y+v]),c)
@@ -226,6 +237,24 @@ function thunderlock(g,i,lx,ly){
  if(extension>=10){
   stroke(12,-4,12,5,live?white:sky,2)
   if(i===5||i===6)star(g,X+7,Y-extension+6,i===6?3:2,ice,white)
+ }
+ if(hold>=0){
+  // A violet current pulses out from the hub, charging the two end stops.
+  for(const d of [-1,1]){
+   const k=(hold+(d>0?3:0))%16
+   if(k<11){
+    const a=8+2*k
+    const u=k<7?10:7
+    stroke(u,d*a,u-1,d*(a+2),lilac,2)
+    stroke(u-1,d*a,u-2,d*(a+2),ice)
+    if(k>7)stroke(-4,d*(extension+(d<0?5:2)),0,d*(extension+(d<0?6:3)),white)
+   }
+   if(k>=10&&k<=12)star(g,X+1,Y+d*(extension+(d<0?6:3)),k===11?2:1,ice,white)
+  }
+  const q=[-5,-4,-3,-2,-1,0,1,2,3,4,5,5,4,3,0,-3][hold]
+  stroke(11,q,12,q,ice)
+  if(hold>=6&&hold<=9)stroke(-2,1,1,-2,white)
+  return
  }
  // A discharge travels to the end stops, then curls off both tips.
  if(i>=6&&i<=11){

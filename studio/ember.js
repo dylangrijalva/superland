@@ -91,7 +91,19 @@ const defend=[
  [0,-1, -2,-2, 0,0, 1,0,-1, 0,0,0],
  idle[0]
 ]
-const poses={idle,walk,attack,hurt,defend}
+// The boiler rises and falls against the locked wrist. Counter-travel in
+// hx/hy keeps the flywheel and both tips of the guard registered at all times.
+const defend_idle=[
+  [0,4,-11,0,9,0,12,0,2,1,1,1], [0,4,-11,0,9,0,12,0,2,1,1,0],
+  [0,4,-11,0,9,0,12,0,2,1,1,0], [0,3,-11,0,9,0,12,1,2,1,2,0],
+  [0,3,-11,0,9,0,12,1,2,0,1,1], [0,3,-11,0,9,0,12,1,2,0,1,1],
+  [0,2,-11,0,9,0,12,2,2,0,2,1], [0,2,-11,0,9,0,12,2,2,0,2,1],
+  [0,2,-11,0,9,0,12,2,2,0,1,0], [0,3,-11,0,9,0,12,1,2,0,0,0],
+  [0,3,-11,0,9,0,12,1,2,1,0,0], [0,4,-11,0,9,0,12,0,2,1,0,0],
+  [0,4,-11,0,9,0,12,0,2,1,1,1], [0,5,-11,0,9,0,12,-1,2,1,0,1],
+  [0,5,-11,0,9,0,12,-1,2,1,0,1], [0,4,-11,0,9,0,12,0,2,1,1,1]
+]
+const poses={idle,walk,attack,hurt,defend,defend_idle}
 const K='#181c20', B='#5b392e', C='#ecc5b1', O='#cb6448', T='#846a5b', R='#964044', Y='#e6b24c', W='#ffedce'
 const round=Math.round
 
@@ -123,7 +135,10 @@ function prepare(g){
 module.exports=function(g,a,i){
  prepare(g)
  const [dx,dy,rx,ry,fx,fy,hx,hy,rake,px,py,m]=poses[a][i]
- const walk=a==='walk',idle=a==='idle',hit=a==='hurt',brace=a==='defend',slam=a==='attack'
+ const holding=a==='defend_idle',cycle=i
+ // Frame 11 is the point where the shutter stops have fully settled.
+ if(holding)i=11
+ const walk=a==='walk',idle=a==='idle',hit=a==='hurt',brace=a==='defend'||holding,slam=a==='attack'
  const part=(id,x=dx,y=dy)=>{for(const [u,v,c] of art[id])g.p(u+x,v+y,c)}
  const line=(x,y,u,v,c,w=1)=>g.line(x,y,u,v,c,w)
  const box=(x,y,u,v,c)=>g.rect(x,y,u,v,c)
@@ -152,7 +167,7 @@ module.exports=function(g,a,i){
   if(j>3&&j<7)g.p(x+dir*(r+2),y-r,T)
  }
  // The long return hose trails behind the hip.
- if(!walk&&!slam&&!hit&&!brace||poses[a][i]===poses.idle[0])part('hose')
+ if(!walk&&!slam&&!hit&&!brace||poses[a][cycle]===poses.idle[0])part('hose')
  else{
    const x=dx+10,y=dy+45,tail=x-2+(walk?-2:0)-m
    const lower=round(Math.max(-3,dy*.5))
@@ -245,7 +260,7 @@ module.exports=function(g,a,i){
    box(x+5,y+37,x+7,y+39,K);line(x+4,y+37,x+5,y+36,T);line(x+7,y+37,x+8,y+37,C)
    box(x+14,y+38,x+17,y+38,R);line(x+15,y+39,x+17,y+39,O)
  }
- const sway=walk?[1,1,0,-1,-2,-1,0,1,-1,-1,0,1,2,1,0,-1][i]:slam?[-0,0,0,0,0,0,-1,-2,-3,-3,-2,0,1,2,2,1,1,0,0,0][i]:hit?m:brace?[0,1,2,2,-1,-2,-1,1,4,3,1,-2,-2,0,1,0][i]:0
+ const sway=holding?[-2,-2,-1,0,0,1,1,1,0,0,0,-1,-1,-1,-2,-2][cycle]:walk?[1,1,0,-1,-2,-1,0,1,-1,-1,0,1,2,1,0,-1][i]:slam?[-0,0,0,0,0,0,-1,-2,-3,-3,-2,0,1,2,2,1,1,0,0,0][i]:hit?m:brace?[0,1,2,2,-1,-2,-1,1,4,3,1,-2,-2,0,1,0][i]:0
  for(const [u,v,c] of art.shoes){
    const d=round(sway*(v-60)/6)
    g.p(u+dx+d,v+dy-(v>63&&Math.abs(d)>1?1:0)+(u>43&&idle&&i>=5&&i<=8?-1:0),c)
@@ -256,7 +271,7 @@ module.exports=function(g,a,i){
  }
  part('pilot',dx+px,dy+py)
  const faceX=dx+px,faceY=dy+py
- if(idle&&i===9||hit&&i<=5||brace&&i>=7&&i<=9||slam&&i===13){
+ if(holding&&cycle===5||idle&&i===9||hit&&i<=5||brace&&i>=7&&i<=9||slam&&i===13){
    for(const u of [40,45]){
     box(faceX+u,faceY+28,faceX+u+1,faceY+29,C)
     line(faceX+u-1,faceY+29,faceX+u+1,faceY+29,B)
@@ -310,7 +325,7 @@ module.exports=function(g,a,i){
  // Boiler Lock. A central cylinder drives two nested shutters against
  // their stops. The far edge and the near bevel have different depths.
  if(brace&&i<15){
-   const [push,up,down,phase]=[
+   const [push,up,down,phase]=holding?[13,34,43,5+cycle]:[
      [0,0,0,0],[0,0,0,0],[3,3,3,0],[7,10,10,1],
      [11,22,25,2],[13,32,40,3],[13,34,42,4],[10,33,41,4],
      [6,30,38,3],[7,32,39,3],[11,34,41,4],[13,34,43,5],
@@ -319,7 +334,7 @@ module.exports=function(g,a,i){
    const x=ux+68+push,y=uy+34
    const full=i>=5&&i<=11,hot=i===7||i===8
    // The pilot grabs and pushes the hand lever. Jaw sets, head ducks.
-   const j=[0,-2,-4,-5,-2,2,3,2,-2,-3,0,2,0,-1,0][i]
+   const j=holding&&cycle>=6&&cycle<=10?1:[0,-2,-4,-5,-2,2,3,2,-2,-3,0,2,0,-1,0][i]
    if(i>0&&i<14){
      const sx=dx+36,sy=dy+38,gripX=dx+45+j,gripY=dy+39-Math.abs(j>0?0:j)
      line(dx+46,dy+45,gripX,gripY,B,3)
@@ -341,7 +356,7 @@ module.exports=function(g,a,i){
    if(i>0&&i<=12){
      const v=dx+14,h=dy+22
      for(let k=0;k<3;k++){
-       const heat=phase<=1?O:hot?W:phase<4?Y:O
+       const heat=holding?[O,O,Y,Y,W,Y,Y,O][(cycle+k)%8]:phase<=1?O:hot?W:phase<4?Y:O
        line(v+k*3-3,h+1,v+k*3-3,h+1-Math.min(4,phase),heat)
      }
      line(dx+5,dy+36+m,dx+7,dy+36+m,i===7?W:Y)
@@ -448,6 +463,22 @@ module.exports=function(g,a,i){
          }
        }else g.oval(x,y,2,2,Y)
      }
+     if(holding){
+       // A banked flame curls to alternating sides of the glass, a separate
+       // glow travelling through the copper louvers as each valve opens.
+       const t=cycle%8,drift=[-1,0,1,2,1,1,0,-1][t],rise=[3,3,4,4,3,2,2,3][t]
+       g.oval(x,y,5,5,K)
+       poly([[x-4,y+1],[x-3,y-2],[x-2,y-1],[x+drift,y-rise-1],[x+1,y-2],[x+3,y-3],[x+4,y+1],[x+2,y+4],[x-2,y+4]],O)
+       poly([[x-3,y+1],[x-1,y-1],[x-1,y+1],[x+drift+1,y-rise+1],[x+2,y+2],[x,y+4],[x-2,y+3]],Y)
+       line(x-1,y+2,x+Math.sign(drift),y+(t<5?0:1),W,2)
+       for(const side of [-1,1]){
+         for(let k=0;k<3;k++){
+           const h=(side<0?30:37)-3*k,u=x-round(h*.23)
+           const phase=(cycle+2*k+(side<0?0:8))%16
+           if(phase<6)line(u-4,y+side*h,u+1,y+side*h,[R,O,Y,W,Y,O][phase])
+         }
+       }
+     }
      if(full){
        const t=i-5
        line(x-3,y-10,x+3,y-10,t<=3?W:Y)
@@ -464,7 +495,13 @@ module.exports=function(g,a,i){
    }
    if(i>=1&&i<=8)steam(13,11,i-1,1)
    if(i>=4&&i<=10)steam(2,27,i-4,1,-1)
-   if(i>=7&&i<=14){
+   if(holding){
+     // Offset the exhaust clocks so a new puff forms before the first clears.
+     steam(13,14,cycle%8)
+     steam(19,14,(cycle+3)%16,1,1)
+     steam(3,35,(cycle+11)%16)
+   }
+   if(!holding&&i>=7&&i<=14){
      const h=i-7
      steam(7,15,h,2,-1)
      steam(22,17,h-1,1,1)
@@ -506,7 +543,7 @@ module.exports=function(g,a,i){
      line(88+z*4,81,98+z*4,80,Y);line(91+z*4,79,96+z*4,75-z*3,O)
    }
    // A sharp contact, reflected shards and an expanding crown of sparks.
-   if(i>=7&&i<=13){
+   if(!holding&&i>=7&&i<=13){
      const t=i-7,u=99,v=39
      if(t===0){
        poly([[u-2,v-4],[u-10,v-18],[u+1,v-8],[u+7,v-20],[u+6,v-7],[u+15,v-10],[u+9,v-1],[u+17,v+2],[u+7,v+4],[u+14,v+15],[u+2,v+7],[u-4,v+17],[u-5,v+6],[u-14,v+8],[u-7,v]],O)

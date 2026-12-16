@@ -28,7 +28,7 @@ Bolt is playable in the starting room. Try a running jump or throw a punch in mi
 | **A** / **D** | Move left / right |
 | **W** | Jump from the ground |
 | **J** | Throw a piston punch |
-| **K** | Hold for [Thunderlock](mech-atlas/bolt/defend.gif), release to lower the shield |
+| **K** | Raise [Thunderlock](mech-atlas/bolt/defend.gif), hold for [guard idle](mech-atlas/bolt/defend_idle.gif), then release to lower the shield |
 
 ### From the terminal
 
@@ -44,7 +44,7 @@ Use `gm-cli compile` to check the build without launching the game.
 
 ## Explore the artwork
 
-Select a mech above to see its sprite sheet, individual frames, and animation timing. Each set includes idle, walk, attack, defend, and hurt animations.
+Select a mech above to see its sprite sheet, individual frames, and animation timing. Each set includes idle, walk, attack, hurt, defend, and guard idle. Open [the offline gallery](mech-atlas/index.html#defend_idle) and press **7** to compare [all six guard loops](mech-atlas/guard-idle.gif).
 
 | Directory | Contents |
 | --- | --- |
