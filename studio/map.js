@@ -1,0 +1,1 @@
+let {src,w,h}=require('./source')(process.argv[2]);let map={'#181c20':'.'},cs='ABCDEFGHIJKLMNOPQ';let bar='    '+Array.from({length:w},(_,x)=>x%10).join('');console.log(bar);for(let y=0;y<h;y++){let str=String(y).padStart(3)+' ';for(let x=0;x<w;x++){let c=src(x,y);str+=!c?' ':map[c]||=cs[Object.keys(map).length-1]}console.log(str+y)}console.log(bar,map)

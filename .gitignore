@@ -1,0 +1,16 @@
+# Local GameMaker tools and build output
+.gmcache/
+[Bb]uild/
+*.yydebug
+
+# JavaScript dependencies and local settings
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+
+# OS metadata
+.DS_Store
+._*
+Thumbs.db

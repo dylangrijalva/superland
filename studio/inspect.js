@@ -1,0 +1,5 @@
+const {PNG}=require("pngjs"),fs=require("fs"),{render}=require("./engine")
+let [id,a,...frames]=process.argv.slice(2)
+let out=new PNG({width:frames.length*480,height:460})
+frames.forEach((f,j)=>{let g=render(id,a,+f);PNG.bitblt(g.png(5,'#908f95'),out,155,110,480,460,j*480,0)})
+fs.writeFileSync('/tmp/show.png',PNG.sync.write(out))
