@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superland • Mech Atlas</title>
+<style>
+@font-face{font-family:Pixel;src:url(data:font/woff2;base64,__silkscreen__) format('woff2');font-weight:700}
+@font-face{font-family:Space;src:url(data:font/woff2;base64,__space-grotesk__) format('woff2');font-weight:600}
+@font-face{font-family:Mono;src:url(data:font/woff2;base64,__ibm-plex-mono__) format('woff2');font-weight:500}
+*{box-sizing:border-box}
+:root{--bg:#101114;--pane:#191b20;--edge:#33353d;--hint:#a3a5af;--bright:#f6f5e9;--lime:#d0fa62;--accent:#6cd8fa;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--bright);font:600 15px Space,Arial,sans-serif}
+button,select,a{color:inherit;background:none;border:none;font:inherit;cursor:pointer;outline-offset:3px;text-decoration:none;white-space:nowrap}
+button,select,.button{height:36px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border-radius:6px}
+button:hover,a:hover,select:hover{background-color:#303239;color:white}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--lime)}
+button:disabled{opacity:.4;cursor:default}
+svg{width:18px;height:18px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+canvas,img{image-rendering:pixelated;display:block}
+h1,h2,p{margin:0}
+main{width:min(1560px,95%);margin:auto;padding:19px 0 15px}
+header,.bar,.row,.group,.controls,.info,.status,.switch,footer{display:flex;align-items:center}
+header,.bar,.row,footer{justify-content:space-between}
+.group{gap:9px}
+header{padding:0 1px 17px;border-bottom:1px solid var(--edge)}
+.brand{gap:12px}
+.logo{color:var(--lime);width:39px;height:33px;stroke:none;fill:currentColor}
+h1{font:700 26px/1 Pixel;letter-spacing:-2px}
+h1 small{font:600 17px Space;letter-spacing:-.4px;color:var(--hint);margin-left:20px;border-left:1px solid #464951;padding-left:20px;vertical-align:3px}
+.mono,.status,.chip,footer,select,.hint,.tiny{font:500 12px Mono,monospace;color:var(--hint)}
+.count{letter-spacing:.7px;font-size:11px}
+.dot{background:var(--lime);width:7px;height:7px;display:inline-block;margin-right:9px;box-shadow:0 0 11px #d0fa6238}
+.bar{gap:12px;margin:15px 0}
+.controls{gap:5px}
+.actions button{color:#b5b7c0;padding:0 16px;height:39px}
+.actions button[aria-pressed=true],.play{color:#151811;background:var(--lime)}
+.actions button[aria-pressed=false]:hover{color:white}
+.actions svg{stroke-width:1.9}
+.switch{border:1px solid var(--edge);background:#17181d;padding:3px;border-radius:8px;gap:2px}
+.switch button{height:31px;font-size:13px;color:var(--hint)}
+.switch button[aria-pressed=true]{color:var(--bright);background:#373940;box-shadow:0 1px 2px #08090b55}
+.icon{padding:0;width:36px}
+#matte{display:flex;align-items:center;gap:1px}
+#matte button{width:29px;padding:0}
+.swatch{height:16px;width:16px;display:block;border-radius:4px;background:#23262c;box-shadow:0 0 0 1px #72757e}
+[data-bg=paper] .swatch{background:#e1e0d9}
+[data-bg=check] .swatch{background:repeating-conic-gradient(#585a61 0 25%,#313339 0 50%) 0 0 / 8px 8px}
+#matte [aria-pressed=true] .swatch{outline:1px solid var(--lime);outline-offset:3px}
+.divider{height:21px;margin:0 6px;border-left:1px solid var(--edge)}
+#stage{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:1px;background:var(--edge);height:clamp(488px,calc(100dvh - 359px),880px);border:1px solid var(--edge);border-radius:12px;overflow:hidden;isolation:isolate}
+.cell{position:relative;overflow:hidden;height:100%;width:100%;border-radius:0;display:block;padding:0;background:var(--pane);text-align:left;--grid:#ffffff0d;--base:#090b1073;--type:#f1f3f6;--number:#979aa6;--floor:#ffffff1f}
+[data-surface=check] .cell{background:repeating-conic-gradient(#25272d 0 25%,#202227 0 50%) center/24px 24px;--grid:transparent}
+[data-surface=paper] .cell{background:#e1e0d9;--grid:#22222212;--base:#33343c33;--type:#262933;--number:#565862;--floor:#25282d22}
+.cell::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 59%,color-mix(in srgb,var(--c) 7%,transparent),transparent 66%),radial-gradient(var(--grid) 1px,transparent 1px) center/16px 16px;pointer-events:none}
+.cell:hover{background-color:#202228}
+.cell.active::after,.cell:hover::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1.5px var(--c);pointer-events:none}
+.cell.active::after{background:linear-gradient(var(--c),var(--c)) 0 0 / 21px 3px no-repeat,linear-gradient(var(--c),var(--c)) 0 0 / 3px 21px no-repeat,linear-gradient(var(--c),var(--c)) right bottom/21px 3px no-repeat,linear-gradient(var(--c),var(--c)) right bottom/3px 21px no-repeat}
+.cell:focus-visible{outline-offset:-4px}
+.cell .name{position:absolute;display:flex;align-items:center;gap:9px;left:17px;top:14px;font:700 15px Pixel;color:var(--type);letter-spacing:-.6px}
+.cell .num{font:500 11px Mono;color:var(--number);letter-spacing:0}
+.cell .name:before{content:"";display:block;width:8px;height:8px;background:var(--c);box-shadow:0 1px 0 #0003}
+.cell .expand{position:absolute;top:13px;right:15px;color:var(--number);opacity:0}
+.cell.active .expand,.cell:hover .expand{opacity:1}
+.cell canvas{position:absolute;pointer-events:none}
+.floor{position:absolute;height:1px;background:linear-gradient(90deg,transparent,var(--floor) 18% 82%,transparent)}
+.floor:after{content:"";display:block;position:absolute;width:61%;left:19.5%;top:-2px;height:5px;border-radius:50%;background:var(--base)}
+#stage.single{display:block}
+.single .cell:not(.active){display:none}
+.single .cell:after,.single .expand{display:none}
+.single .cell{cursor:grab;touch-action:none}
+.single .cell:active{cursor:grabbing}
+#focusbar{position:absolute;right:14px;top:12px;display:none;background:#14151af5;padding:3px;align-items:center;border-radius:7px;z-index:2}
+.single #focusbar{display:flex}
+#zoom{min-width:45px;text-align:center}
+#focusbar button{height:30px}
+#actors{display:none;position:absolute;bottom:13px;left:50%;transform:translateX(-50%);background:#101114f2;padding:4px;border-radius:9px;gap:2px;border:1px solid #44464c}
+.single #actors{display:flex}
+#actors button{width:48px;height:44px;padding:0}
+#actors [aria-pressed=true]{background:#333740;box-shadow:inset 0 -2px var(--accent)}
+#actors canvas{width:46px;height:40px}
+.row{padding:15px 0 13px;gap:12px}
+.transport,.info,.settings{gap:7px}
+.play{width:41px;height:39px}
+.play:hover{background:#e1ff99;color:#151811}
+.status{margin-left:10px;gap:9px;font-size:13px}
+#position{color:var(--bright);font-size:14px}
+#duration{font-size:12px;min-width:50px}
+.info{gap:10px}
+#actor{font:700 15px Pixel;color:var(--accent)}
+#clip{font-size:15px}
+.chip{font-size:10px;letter-spacing:.5px;color:#c1c3cc;background:#24262c;padding:3px 7px;border-radius:4px}
+.settings select{font-size:13px;color:var(--bright);border:1px solid #41434c;padding:0 7px;background:#1e2026;min-width:80px}
+.button{border:1px solid #41434c;font-size:13px;height:36px}
+.film{display:grid;grid-template-columns:repeat(var(--n),minmax(56px,1fr));gap:5px;overflow:auto;padding:2px 1px 6px;scrollbar-width:thin;scrollbar-color:#454751 transparent}
+.frame{position:relative;width:100%;height:auto;aspect-ratio:1/1.02;max-height:101px;min-height:69px;border-radius:6px;background:#1e2026;border:1px solid #30313a;padding:0;overflow:hidden;color:#9699a5}
+.frame canvas{position:absolute;width:100%;height:calc(100% - 15px);object-fit:contain;top:calc(50% - 8px);left:50%;transform:translate(-50%,-50%)}
+.frame span{font:500 10px Mono;position:absolute;bottom:3px}
+.frame[aria-current=true]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,#16181c);box-shadow:inset 0 -2px var(--accent)}
+footer{font-size:11px;margin-top:9px;gap:10px}
+footer b{font-weight:500;color:#d3d4db}
+kbd{font:inherit;border:1px solid #3b3d45;border-radius:4px;padding:1px 5px;color:#cccdd4;margin-right:4px}
+#keys{display:flex;gap:16px}
+[hidden]{display:none!important}
+@media(max-width:1000px){.count,.settings label,.info .chip,#keys{display:none}.actions button{padding:0 10px}#stage{height:540px}.divider{margin:0 2px}.row{gap:4px}.info{gap:6px}.button{padding:0 8px}.frame{min-width:62px}.film{grid-template-columns:repeat(var(--n),minmax(62px,1fr))}}
+@media(max-width:810px){.bar{flex-wrap:wrap}.actions{width:100%;justify-content:space-between}.actions button{flex:1}.bar>.group{width:100%;justify-content:space-between}.bar>.group .divider{display:none}#stage{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);height:710px}.row{flex-wrap:wrap}.info{order:-1;width:100%;padding-bottom:7px}.status{margin-left:4px}#stage.single{height:510px}header{padding-bottom:12px}.cell .name{font-size:13px;top:10px;left:11px}.cell .expand{right:10px;top:9px}.single .cell .name{top:19px}}
+@media(max-width:550px){main{padding-top:12px;width:94%}h1{font-size:20px}h1 small{margin-left:10px;padding-left:10px;font-size:14px}.brand{gap:6px}.logo{width:32px}#stage{height:595px}.actions button{font-size:13px;padding:0 6px}.actions svg,.settings .button span,#duration,.status .divider,.num,.cell .expand{display:none}.bar{gap:7px;margin:9px 0}.settings .button{width:34px}.row{padding:9px 0}.transport,.settings{gap:2px}.settings select{min-width:58px;font-size:11px;padding:0 1px}.cell .name{font-size:12px;gap:6px}.cell .name:before{width:6px;height:6px}#focusbar{right:6px;top:8px}#actors button{width:41px}.single .cell .name{top:17px}footer{flex-wrap:wrap}.film{gap:4px}.status{gap:4px}#position{font-size:12px}.info .chip{display:inline}}
+</style>
+<main>
+<header>
+ <div class="group brand"><svg viewBox="0 0 21 18" class="logo" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h4v2h2V2h2V0h3v2h2v3h2V3h4v4h-2v2h2v6h-3v2H4v-2H1V9h2V7H1z"/><path fill="#101114" d="M4 9h13v5H4z"/><path d="M6 10h2v3H6zm7 0h2v3h-2z"/></svg><h1>Superland<small>Mech Atlas</small></h1></div>
+ <div class="mono count"><i class="dot"></i>06 MECHS &nbsp; / &nbsp; 30 CLIPS &nbsp; / &nbsp; 456 FRAMES</div>
+</header>
+<div class="bar">
+ <nav aria-label="Animation" class="controls actions" id="actions"></nav>
+ <div class="group">
+  <div id="matte" role="group" aria-label="Backdrop"><button data-bg="dark" title="Dark background" aria-label="Dark background" aria-pressed="true"><i class="swatch"></i></button><button data-bg="check" title="Transparency grid" aria-label="Transparency grid" aria-pressed="false"><i class="swatch"></i></button><button data-bg="paper" title="Light background" aria-label="Light background" aria-pressed="false"><i class="swatch"></i></button></div>
+  <span class="divider"></span>
+  <div class="switch"><button id="all" aria-pressed="true" data-icon="grid">All six</button><button id="one" aria-pressed="false" data-icon="zoom">Inspect</button></div>
+ </div>
+</div>
+<section id="stage" aria-label="Animated previews" data-surface="dark">
+ <div id="focusbar"><button id="less" class="icon" title="Zoom out" aria-label="Zoom out" data-icon="minus"></button><span id="zoom" class="mono"></span><button id="more" class="icon" title="Zoom in" aria-label="Zoom in" data-icon="plus"></button><button id="fit" title="Reset zoom and pan">Fit</button></div>
+ <div id="actors"></div>
+</section>
+<div class="row">
+ <div class="group transport">
+  <button id="prev" aria-label="Previous frame" class="icon" title="Previous frame (←)" data-icon="prev"></button>
+  <button id="play" class="play"></button>
+  <button id="next" aria-label="Next frame" class="icon" title="Next frame (→)" data-icon="next"></button>
+  <div class="status"><span id="position"></span><span class="divider"></span><span id="duration"></span></div>
+ </div>
+ <div class="info"><span id="actor"></span><span class="mono">/</span><span id="clip"></span><span class="chip" id="cliptime"></span></div>
+ <div class="group settings"><label for="rate" class="tiny">Speed</label><select id="rate" aria-label="Playback speed"><option value=".125">0.125×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select>
+ <button class="button" id="download" title="Save transparent frame" aria-label="Save transparent frame" data-icon="save"><span>PNG</span></button>
+ <button class="button" id="atlas" title="Save full sprite sheet" aria-label="Save sprite sheet" data-icon="sheet"><span>Sheet</span></button></div>
+</div>
+<div class="film" aria-label="Frame inspector" id="film"></div>
+<footer><div>Frame <b>160 × 128</b> px &nbsp;·&nbsp; Pivot <b>80, 109</b></div><div id="keys"><span><kbd>Space</kbd>Play / pause</span><span><kbd>←</kbd><kbd>→</kbd>Step</span><span><kbd>1–5</kbd>Clip</span><span><kbd>Enter</kbd>Inspect</span></div><span id="tip">Select a mech to view its frames</span></footer>
+</main>
+<script>
+const roster=__ROSTER__;
+const $=id=>document.getElementById(id),stage=$('stage'),film=$('film'),pad=n=>String(n).padStart(2,'0')
+const icons={
+idle:'M2 13h5l3-9 4 16 3-7h5',walk:'M11 4a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M4 13l3-5 5-1 4 5h4M12 7l-2 7 5 3v5M10 14l-3 6H3',
+attack:'M14 2 4 14h7l-1 8 10-13h-7z',hurt:'M12 2l2 6 7-3-3 7 4 4-7 1-3 5-3-5-7-1 4-4-3-7 7 3z',
+defend:'M12 2 3 6v5q1 7 9 11 8-4 9-11V6zM8 12l3 3 5-6',
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',zoom:'M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0M15 15l6 6M7 10h6M10 7v6',
+prev:'M5 5v14M18 5 8 12l10 7z',next:'M19 5v14M6 5l10 7-10 7z',play:'M6 3v18l14-9z',pause:'M5 4h4v16H5zM15 4h4v16h-4z',
+minus:'M5 12h14',plus:'M5 12h14M12 5v14',save:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+sheet:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',expand:'M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path '+(['play','pause'].includes(k)?'fill="currentColor" stroke="none"':'')+' d="'+icons[k]+'"/></svg>'
+for(let el of document.querySelectorAll('[data-icon]'))el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon))
+let active=0,action='idle',playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,single=false,zoom=0,pan=[0,0],now=0,lastIndex=-1,drag=null,manual=null
+const clips=Object.keys(roster[0].meta.animations),seq=(k=active)=>roster[k].meta.animations[action],title=s=>s[0].toUpperCase()+s.slice(1)
+function button(parent,cls,html,label,fn){let b=document.createElement('button');b.className=cls;b.innerHTML=html;b.setAttribute('aria-label',label);b.onclick=fn;parent.append(b);return b}
+const tabs=clips.map((a,j)=>button($('actions'),'',icon(a)+title(a),title(a),()=>change(a)))
+const on=(b,v)=>b.setAttribute('aria-pressed',v)
+function paint(c,k,i,crop=[0,0,160,128]){
+let ctx=c.getContext('2d'),frame=seq(k).frames[i], [x,y,w,h]=crop
+ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false
+ctx.drawImage(roster[k].img,frame.x+x,frame.y+y,w,h,0,0,c.width,c.height)
+}
+function cell(d,k){
+let el=button(stage,'cell','<i class="floor"></i><canvas width="160" height="128"></canvas><span class="name"><span class="num">'+pad(k+1)+'</span>'+d.name+'</span><span class="expand">'+icon('expand')+'</span>',d.name,()=>{if(!single){if(active===k)view(true);else choose(k)}})
+el.style.setProperty('--c',d.color);el.title=d.name+' • '+d.move
+el.ondblclick=()=>view(true);el.querySelector('.expand').onclick=e=>{e.stopPropagation();choose(k);view(true)}
+el.onpointerdown=e=>{if(single){drag=[e.clientX-pan[0],e.clientY-pan[1]];el.setPointerCapture(e.pointerId)}}
+el.onpointermove=e=>{if(drag){pan=[e.clientX-drag[0],e.clientY-drag[1]];layout()}}
+el.onlostpointercapture=()=>drag=null
+d.cell=el;d.c=el.querySelector('canvas');d.floor=el.querySelector('.floor')
+d.btn=button($('actors'),'','<canvas width="92" height="86"></canvas>',d.name,()=>choose(k))
+d.btn.title=d.name;paint(d.btn.firstChild,k,0,[34,23,92,86])
+}
+function layout(){
+roster.forEach((d,k)=>{
+if(single&&k!==active)return
+let w=d.cell.clientWidth,h=d.cell.clientHeight
+let scene=w>=310||action==='attack'||action==='defend'||action==='hurt'
+let s=single?zoom||Math.max(1,Math.min(9,Math.floor(Math.min(w/160,(h-90)/122)))):Math.max(1,Math.floor(Math.min(w/(scene?155:100),(h-4)/(scene?118:92))))
+if(!single&&s===1&&w>=175&&h>=192&&!scene)s=2
+if(!single&&w<310&&scene&&w<155)s=1
+let px=0,py=0
+if(single){let maxX=Math.max(0,(160*s-w)/2+32),maxY=Math.max(0,(128*s-h)/2+45);px=pan[0]=Math.max(-maxX,Math.min(maxX,pan[0]));py=pan[1]=Math.max(-maxY,Math.min(maxY,pan[1]));$('zoom').textContent=s+'×';$('less').disabled=s<=1;$('more').disabled=s>=12;d.scale=s}
+let cx=Math.round(w/2+px),base=Math.round((single?(h-36)/2+s*43:h/2+s*(scene?43:39)+(h<210?5:8))+py)
+Object.assign(d.c.style,{width:160*s+'px',height:128*s+'px',left:(cx-80*s)+'px',top:(base-109*s)+'px'})
+Object.assign(d.floor.style,{left:cx-43*s+'px',width:86*s+'px',top:base+'px'})
+})
+}
+function frameOf(k){
+if(!playing&&manual!==null)return manual;let q=seq(k),t=now%q.duration
+for(let j=0;j<q.frames.length;j++){t-=q.frames[j].duration;if(t<0)return j}return 0
+}
+function draw(force=false){
+let index=frameOf(active)
+roster.forEach((d,k)=>{if(single&&k!==active)return;let j=frameOf(k);if(force||j!==d.frame){paint(d.c,k,j);d.frame=j}})
+if(index===lastIndex&&!force)return
+if(film.children[lastIndex])film.children[lastIndex].setAttribute('aria-current',false)
+let b=film.children[index];b.setAttribute('aria-current',true)
+if(b.offsetLeft-film.offsetLeft<film.scrollLeft||b.offsetLeft-film.offsetLeft+b.clientWidth>film.scrollLeft+film.clientWidth)film.scrollLeft=b.offsetLeft-film.offsetLeft-(film.clientWidth-b.clientWidth)/2
+$('position').textContent=pad(index+1)+' / '+pad(seq().frames.length)
+$('duration').textContent=seq().frames[index].duration+' ms'
+lastIndex=index
+}
+function transport(){
+$('play').innerHTML=icon(playing?'pause':'play');$('play').title=(playing?'Pause':'Play')+' (Space)';$('play').setAttribute('aria-label',playing?'Pause':'Play')
+}
+function go(i){
+playing=false;let frames=seq().frames;i=(i+frames.length)%frames.length
+manual=i;now=frames.slice(0,i).reduce((n,f)=>n+f.duration,0);transport();draw(true)
+}
+function toggle(){manual=null;playing=!playing;transport();draw(true)}
+function rebuild(){
+let d=roster[active];document.documentElement.style.setProperty('--accent',d.color)
+$('actor').textContent=d.name;$('clip').textContent=action==='attack'?d.move:title(action);$('cliptime').textContent=(seq().duration/1000).toFixed(2)+' s'
+tabs.forEach((t,j)=>on(t,action===clips[j]));roster.forEach((r,j)=>{r.cell.classList.toggle('active',j===active);on(r.cell,j===active);on(r.btn,j===active)})
+film.replaceChildren();film.style.setProperty('--n',seq().frames.length)
+seq().frames.forEach((f,j)=>{
+const crop=['idle','walk'].includes(action)?[26,14,108,100]:[0,0,160,128];let b=button(film,'frame','<canvas width="'+crop[2]+'" height="'+crop[3]+'"></canvas><span>'+pad(j+1)+'</span>','Frame '+(j+1)+', '+f.duration+' milliseconds',()=>go(j))
+b.title=pad(j+1)+' • '+f.duration+' ms';paint(b.firstChild,active,j,crop)
+})
+lastIndex=-1;layout();draw(true);transport()
+}
+function choose(k){let j=manual;active=k;pan=[0,0];if(j!==null)now=seq().frames.slice(0,j).reduce((v,f)=>v+f.duration,0);rebuild()}
+function change(a){action=a;manual=null;now=0;pan=[0,0];rebuild()}
+function view(v){single=v;stage.classList.toggle('single',v);on($('all'),!v);on($('one'),v);pan=[0,0];zoom=0;$('tip').textContent=v?'Drag to pan  ·  + / − to zoom  ·  Esc to exit':'Select a mech to view its frames';layout();draw(true)}
+function magnify(step){if(!single)view(true);zoom=Math.max(1,Math.min(12,roster[active].scale+step));layout()}
+$('one').onclick=()=>view(true);$('all').onclick=()=>view(false);$('more').onclick=()=>magnify(1);$('less').onclick=()=>magnify(-1);$('fit').onclick=()=>{zoom=0;pan=[0,0];layout()}
+$('play').onclick=toggle;$('prev').onclick=()=>go(lastIndex-1);$('next').onclick=()=>go(lastIndex+1)
+for(let b of $('matte').children)b.onclick=()=>{stage.dataset.surface=b.dataset.bg;for(let el of $('matte').children)on(el,el===b)}
+function save(url,name){let link=document.createElement('a');link.download=name;link.href=url;link.click()}
+$('download').onclick=()=>save(roster[active].c.toDataURL(),roster[active].id+'-'+action+'-'+pad(lastIndex)+'.png')
+$('atlas').onclick=()=>save(roster[active].img.src,roster[active].id+'-spritesheet.png')
+document.addEventListener('keydown',e=>{
+if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return
+if(e.key===' '){e.preventDefault();toggle()}
+else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(lastIndex+(e.key==='ArrowLeft'?-1:1))}
+else if(e.key==='Escape')view(false)
+else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')view(!single)
+else if(e.key==='+'||e.key==='=')magnify(1)
+else if(e.key==='-')magnify(-1)
+else if(/^[1-5]$/.test(e.key))change(clips[+e.key-1])
+})
+async function start(){
+await Promise.all(roster.map(async d=>{d.img=new Image();d.img.src='data:image/png;base64,'+d.sheet;await d.img.decode()}))
+roster.forEach(cell);rebuild();new ResizeObserver(layout).observe(stage)
+let then=performance.now()
+function tick(t){if(playing&&!document.hidden){now+=Math.max(0,Math.min(100,t-then))*Number($('rate').value);draw()}then=t;requestAnimationFrame(tick)}
+requestAnimationFrame(tick)
+}
+start()
+</script>
+</html>
