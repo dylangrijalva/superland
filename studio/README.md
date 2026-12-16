@@ -10,12 +10,17 @@ For validation install FFmpeg on the shell path and run `npx playwright install 
 
 ## Game artwork and sound
 
-Run these generators from this directory to rebuild the source art and sound effects. Each accepts an optional output directory. The defaults put the PNGs in `/tmp/superland-art` and the WAVs in `/tmp/superland-audio`.
+Run these generators from this directory to rebuild the source art and sound. Each accepts an optional output directory. The defaults put the PNGs in `/tmp/superland-art`, arcade effects in `/tmp/superland-audio`, and duel audio in `/tmp/duel-audio`.
 
 ```sh
 node skyline.js
 node lettering.js
 node arcade-audio.js
+node sunport-music.js
 ```
 
-The skyline generator draws three transparent 704 × 360 layers. GameMaker draws the sky and water behind them, with 32 pixels of horizontal overscan on each side. The alphabet uses 6 × 8 cells for ASCII 32–126. The sound generator writes 44.1 kHz mono PCM. The generated assets are already imported under `Sprites/Sunport`, `Sprites/Interface`, and `Sounds/Arcade`. Use ResourceTool from `src/` to reimport changed files.
+The skyline generator draws three transparent 704 × 360 layers. GameMaker draws the sky and water behind them, with 32 pixels of horizontal overscan on each side. The alphabet uses 6 × 8 cells for ASCII 32–126.
+
+The sound effects use 44.1 kHz mono PCM. The music generator renders a 32-bar stereo loop and uses FFmpeg to encode it as Vorbis. It also writes the contact and round-end cues. Assets are already imported under `Sprites/Sunport`, `Sprites/Interface`, `Sounds/Arcade`, and `Sounds/Music`. Use ResourceTool from `src/` to reimport changed files.
+
+Run `node duel-test.js` with the GameMaker CLI and a graphical session to check fighter selection, boarding, pause, combat, timeout, rematch, audio toggling, and practice. The test uses a temporary copy with simulated controls and accelerated countdowns.

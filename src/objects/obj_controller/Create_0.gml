@@ -28,3 +28,25 @@ menu_tick = 0;
 hover_slot = -1;
 hover_play = false;
 show_fps = false;
+
+// Both players use the same character object. Only practice keeps the raised ledge.
+randomize();
+global.duel = false;
+global.deck_y = room_height;
+human = noone;
+rival = noone;
+bot_slot = 1;
+picking_bot = false;
+hover_level = false;
+hover_train = false;
+difficulty = 1;
+phase = "menu";
+phase_ticks = 0;
+time_left = 3600;
+round_no = 0;
+winner = 0;
+paused = false;
+hit_stop = 0;
+global.music_on = true;
+music_voice = audio_play_sound(mus_sunport, 5, true, 0);
+music_level = -1;

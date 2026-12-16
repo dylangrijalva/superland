@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"arena_rules",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"arena_rules",
+  "parent":{
+    "name":"Combat",
+    "path":"folders/Scripts/Combat.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

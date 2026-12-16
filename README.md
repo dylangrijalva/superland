@@ -2,12 +2,12 @@
 
 # Superland
 
-**A GameMaker playground for pixel-art mechs**
+**Six pixel-art mechs, one sunset arena**
 
 GameMaker LTS 2026 &nbsp; · &nbsp; GML &nbsp; · &nbsp; 16:9 &nbsp; · &nbsp; 640 × 360 at 2× scale
 
-<img src="assets/screens/hangar.png" width="49%" alt="Choose one of six mechs in the hangar">
-<img src="assets/screens/sunport.png" width="49%" alt="Frost raises an ice shield on the Sunport waterfront">
+<img src="assets/screens/opponent.png" width="49%" alt="Choose a CPU opponent and difficulty">
+<img src="assets/screens/duel.png" width="49%" alt="Bolt and Frost trade hits in round two at Sunport">
 
 <a href="mech-atlas/bolt/"><img src="mech-atlas/bolt/preview.gif" width="15%" alt="Bolt"></a>
 <a href="mech-atlas/dash/"><img src="mech-atlas/dash/preview.gif" width="15%" alt="Dash"></a>
@@ -22,18 +22,24 @@ GameMaker LTS 2026 &nbsp; · &nbsp; GML &nbsp; · &nbsp; 16:9 &nbsp; · &nbsp; 6
 
 ## Run the game
 
-Open [src/source.yyp](src/source.yyp) in GameMaker LTS 2026 and press **F5**. In the hangar, click a portrait or use **A / D**, **← / →**, or **1–6** to choose Bolt, Dash, Petal, Moss, Ember, or Frost. Press **Enter** or click **Play** to deploy at Sunport.
+Open [src/source.yyp](src/source.yyp) in GameMaker LTS 2026 and press **F5**.
 
-Each mech has its own pace, jump arc, attack, and guard. Moss’s courier boards on deployment. Press **Space** during the climb to skip it. Use **Esc** to return to the hangar and start another run.
+1. In the [hangar](assets/screens/hangar.png), click a portrait or use **A / D**, **← / →**, or **1–6** to choose a mech. Press **Enter** for the opponent screen or **T** for solo practice.
+2. Pick any of the six CPU opponents, including the same mech. Use **W / S** or click the difficulty selector to cycle between Easy, Normal, and Hard.
+3. Press **Enter** or click **Fight**. If Moss is competing, **Space** skips the courier’s climb into the cockpit.
+
+Win **two rounds** to take the match. Both mechs start each round with **100 HP**. A knockout wins the round. At **60 seconds**, the mech with more HP wins. A tie awards neither player a point. Press **Enter** after a match for a rematch or **Esc** to choose another pairing.
 
 | Key | Action |
 | --- | --- |
 | **A / D** or **← / →** | Move left or right |
 | **W**, **↑**, or **Space** | Jump |
 | **J** | Use the selected mech’s attack, including in midair |
-| **K** | Raise the guard, hold to stay braced, release to recover |
-| **T** | Summon or dismiss the training drone |
-| **F** / **M** | Toggle visual effects or mute game audio |
+| **K** | Hold to block for 2 HP of damage. Raise the guard just before impact to parry without losing HP |
+| **P** / **Esc** | Pause or resume a duel / return to the hangar |
+| **T** | Enter practice from the hangar or toggle the drone during practice |
+| **N** / **M** | Toggle the music / mute all game audio |
+| **F** | Toggle visual effects |
 | **F11** / **F3** | Toggle fullscreen or the FPS counter |
 
 ### Practice with the drone
@@ -42,7 +48,9 @@ Face the drone and attack within reach to score a point and restart its timer. W
 
 ### Game code
 
-[The roster](src/scripts/mech_roster/mech_roster.gml) defines movement, sprite references, audio, and animation timing. All six pilots use [one player instance](src/objects/obj_bolt/Step_0.gml) in `rm_playground` and share a fixed collision mask. [Sunport](src/scripts/sunport/sunport.gml) draws parallax layers over the animated sky and water. The lighting shader adds a rim light and a moving highlight to the mech. With effects off, the game uses a static sky and unlit sprites.
+[The roster](src/scripts/mech_roster/mech_roster.gml) defines movement, reach, damage, audio, and timing. Both fighters use the [same character code](src/objects/obj_bolt/Step_0.gml). The [arena rules](src/scripts/arena_rules/arena_rules.gml) handle CPU decisions, spacing, and contact. The game checks both attacks in End Step so fighters can land simultaneous hits. The raised ledge stays in practice mode.
+
+[Sunport](src/scripts/sunport/sunport.gml) draws parallax layers over the animated sky and water. The original synthwave track [Afterburn Boulevard](src/sounds/mus_sunport/mus_sunport.ogg) loops across menus and fights, getting quieter during pauses and results.
 
 ### From the terminal
 
@@ -55,6 +63,8 @@ gm-cli run
 ```
 
 Use `gm-cli compile` to check the build without launching the game.
+
+From the repository root, `node studio/duel-test.js` runs scripted gameplay checks in a temporary project copy. It needs a graphical session and the GameMaker CLI.
 
 ## Explore the artwork
 

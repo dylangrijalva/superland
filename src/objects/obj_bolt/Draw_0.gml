@@ -1,6 +1,6 @@
 if (global.in_menu) exit;
-var _surface = room_height + 1;
-with (obj_block) {
+var _surface = global.duel ? global.deck_y : room_height + 1;
+if (!global.duel) with (obj_block) {
     if (other.x >= bbox_left && other.x <= bbox_right && bbox_top >= other.y) {
         _surface = min(_surface, bbox_top);
     }

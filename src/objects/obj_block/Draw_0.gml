@@ -1,4 +1,4 @@
-if (global.in_menu) exit;
+if (global.in_menu || (global.duel && bbox_top != global.deck_y)) exit;
 // Ribbed steel platform with warning marks, rivets and a backlit lip.
 var _l = bbox_left, _r = bbox_right, _t = bbox_top, _b = bbox_bottom;
 var _floor = _l == 0;
