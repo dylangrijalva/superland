@@ -44,8 +44,8 @@
   "nineSlice":null,
   "origin":9,
   "parent":{
-    "name":"source",
-    "path":"source.yyp",
+    "name":"Bolt",
+    "path":"folders/Sprites/Bolt.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

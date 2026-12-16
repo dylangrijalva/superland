@@ -19,8 +19,8 @@
   ],
   "name":"rm_playground",
   "parent":{
-    "name":"source",
-    "path":"source.yyp",
+    "name":"Rooms",
+    "path":"folders/Rooms.yy",
   },
   "parentRoom":null,
   "physicsSettings":{

@@ -10,8 +10,8 @@
   "name":"obj_controller",
   "overriddenProperties":[],
   "parent":{
-    "name":"source",
-    "path":"source.yyp",
+    "name":"Controllers",
+    "path":"folders/Objects/Controllers.yy",
   },
   "parentObjectId":null,
   "persistent":false,

@@ -10,8 +10,8 @@
   "name":"obj_bolt",
   "overriddenProperties":[],
   "parent":{
-    "name":"source",
-    "path":"source.yyp",
+    "name":"Characters",
+    "path":"folders/Objects/Characters.yy",
   },
   "parentObjectId":null,
   "persistent":false,
