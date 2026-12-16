@@ -21,7 +21,13 @@ GameMaker LTS 2026 &nbsp; · &nbsp; GML &nbsp; · &nbsp; 640 × 480
 
 Open [src/source.yyp](src/source.yyp) in GameMaker LTS 2026 and press **F5**. The **Superland** window opens in `rm_playground` with a yellow FPS counter in the upper-left corner.
 
-The mechs above are animation previews. They live in the [atlas](mech-atlas/) and haven't been placed in the starting room yet.
+Bolt is playable in the starting room. Try a running jump or throw a punch in midair. The other five mechs are available in the [animation atlas](mech-atlas/).
+
+| Key | Action |
+| --- | --- |
+| **A** / **D** | Move left / right |
+| **W** | Jump from the ground |
+| **S** | Throw a piston punch |
 
 ### From the terminal
 
