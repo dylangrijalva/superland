@@ -4,10 +4,13 @@ if (!attacking && _move != 0) facing = _move;
 if (keyboard_check_pressed(ord("W")) && place_meeting(x, y + 1, obj_block)) {
     velocity_y = -jump_speed;
     remainder_y = 0;
+    audio_play_sound(snd_bolt_jump, 1, false);
 }
 defending = !attacking && keyboard_check(ord("K"));
 if (!attacking && !defending && keyboard_check_pressed(ord("J"))) {
     attacking = true;
+    // The wind-up leads into the piston strike on frame 8.
+    audio_play_sound(snd_bolt_punch, 1, false);
 }
 
 // Keep the punch facing its original direction while allowing a slower strafe.
@@ -48,7 +51,8 @@ var _lowering = !defending && !attacking && !_airborne
 var _sprite = attacking ? spr_bolt_attack
     : ((defending || _lowering) ? spr_bolt_defend
     : ((_airborne || _move != 0) ? spr_bolt_walk : spr_bolt_idle));
-if (sprite_index != _sprite) {
+var _new_frame = sprite_index != _sprite;
+if (_new_frame) {
     sprite_index = _sprite;
     image_index = 0;
     frame_ms = 0;
@@ -74,5 +78,12 @@ var _duration = attacking ? punch_ms[image_index]
 if (frame_ms >= _duration) {
     frame_ms -= _duration;
     image_index = (image_index + 1) mod image_number;
+    _new_frame = true;
     if (image_index == 0) attacking = false;
+}
+
+// Alternate the pitch on the two foot plants in the walk cycle.
+if (_new_frame && sprite_index == spr_bolt_walk && !_airborne && x != xprevious
+    && (image_index == 0 || image_index == 8) && !audio_is_playing(snd_bolt_step)) {
+    audio_play_sound(snd_bolt_step, 0, false, 1, 0, image_index == 0 ? 1 : 0.92);
 }
